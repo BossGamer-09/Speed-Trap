@@ -1086,10 +1086,10 @@ local function chase_scan(p, mine)
             break
         end
     end
-    HUD.detector_tick(nearest_radar, range, p, opt.detector_display and Radar ~= nil)
-    if Radar and opt.detector_display and HUD.detector_on() then
+    if Radar and HUD.detector_on() then
         Radar.update(nearest_cop, range, reach, mine, p, mph)
     end
+    HUD.detector_tick(nearest_radar, range, p, opt.detector_display and Radar ~= nil, Radar and Radar.alert_sound())
 end
 
 local function check(dt, player, mine, p)
@@ -1174,10 +1174,10 @@ local function check(dt, player, mine, p)
         end
     end
     lock = live
-    HUD.detector_tick(nearest_radar, range, p, opt.detector_display and Radar ~= nil)
-    if Radar and opt.detector_display and HUD.detector_on() then
+    if Radar and HUD.detector_on() then
         Radar.update(nearest_cop, range, range * C.detector_range_multiplier, mine, p, mph)
     end
+    HUD.detector_tick(nearest_radar, range, p, opt.detector_display and Radar ~= nil, Radar and Radar.alert_sound())
 
     -- 1. Recognised: a witness lookout, suspended licence, warrant, or a car on file.
     local look = lookout_active()

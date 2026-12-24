@@ -164,7 +164,8 @@ function M.give_detector(v)
 end
 
 -- `nearest` is the distance to the closest radar unit (nil if none), `range` is the radar's range.
-function M.detector_tick(nearest, range, at, has_display)
+-- sound: the alert file to play (by band and strength), or nil for the plain beep.
+function M.detector_tick(nearest, range, at, has_display, sound)
     if not M.detector_on() or nearest == nil then
         return
     end
@@ -178,7 +179,7 @@ function M.detector_tick(nearest, range, at, has_display)
         return
     end
     det.beep_at = U.clock + gap
-    U.sound("speed_trap/radar_beep.wav", at, C.detector_volume)
+    U.sound(sound or "speed_trap/radar_beep.wav", at, C.detector_volume)
     if gap > 1.5 and not has_display then
         U.banner("RADAR DETECTOR: police radar ahead", 1.5)
     end

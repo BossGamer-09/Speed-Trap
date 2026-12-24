@@ -184,6 +184,15 @@ function M.update(cop, range, reach, me, p, mph)
     alert = { dir = dir, strength = strength, band = band_for(cop.veh), seen_at = U.clock }
 end
 
+-- The alert sound for the current signal: speed_trap/alert_<k|ka>_<1..3>.wav (1 weak .. 3 strong).
+function M.alert_sound()
+    if not alert or U.clock - alert.seen_at > 0.6 then
+        return nil
+    end
+    local level = if alert.strength < 0.4 then 1 elseif alert.strength < 0.75 then 2 else 3
+    return string.format("speed_trap/alert_%s_%d.wav", string.lower(alert.band.band), level)
+end
+
 -- ------------------------------------------------------------------ drawing
 
 local aspect, aspect_at = 16 / 9, -99
