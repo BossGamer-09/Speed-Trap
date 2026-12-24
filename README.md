@@ -54,6 +54,16 @@ Patrol cars within radar range (55 m, or 95 m on freeways) clock you once they h
 | 40+ mph | Reckless driving: a bigger fine and 5 points |
 
 - **Rain:** police ticket you 4 mph sooner.
+- **Not every car runs radar.** Each patrol car gets its own speed gear, much like Florida agencies, where radar and laser are both in use and gear is spread unevenly:
+
+  | Gear | Sheriff | City / state | The detector |
+  |---|---|---|---|
+  | No radar running | 40% | 30% | Nothing to detect |
+  | Constant-on radar | 25% | 35% | Warns you early, from well outside radar range |
+  | Instant-on radar | 25% | 25% | Silent until the officer fires a short burst at traffic, or at you |
+  | Laser (lidar) | 10% | 10% | Can't see it at all |
+
+  On freeways some radar cars switch to laser. Shares are in the config (`radar_setups`).
 - **Night (22:00–05:00):** fewer than half of patrol cars run radar.
 - **Hidden radar:** on freeways it can occasionally clock you with no police car in sight.
 - **Officer mood:** sometimes the officer lets you off with a warning, more often when your record is clean.
@@ -112,9 +122,9 @@ Buy the radar detector ($600) on the app's Shop tab. While it's on and you're dr
 
 **Bands by agency.** The band comes from the officer driving the car: the area code in their model name says which agency they belong to. Leonard County and Kelly County sheriffs run K band; Vice City, Vice Beach, Port Gellhorn and the other city and state police run Ka. Change which codes count as sheriff with `sheriff_codes` in the config.
 
-**In a chase.** Tickets pause while you have wanted stars, but the detector keeps working, so you can see where the police chasing you are.
+**In a chase or a mission.** Tickets pause while you have wanted stars or are on a story mission, but the detector keeps working.
 
-**What it can't see.** Unmarked police cars (about 15% of them) don't show up on the detector.
+**What it can't see.** Laser guns, instant-on radar until it fires, cars with no radar running, and unmarked police cars (about 15% of them). A quiet detector doesn't mean you're safe.
 
 **It's illegal.** If an officer finds it at a traffic stop, you're fined $400 and may lose it.
 

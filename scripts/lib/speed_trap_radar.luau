@@ -144,33 +144,17 @@ local seen_at = -99     -- last time the display was asked for (driving with the
 local speed_mph = 0
 
 -- Bands by agency: sheriffs K, city and state police Ka (two Ka frequencies, picked per car).
-local okA, AGENCIES = pcall(require, "speed_trap_agencies")
-if not okA or type(AGENCIES) ~= "table" then
-    AGENCIES = {}
-end
-local SHERIFF = {}
-for _, code in ipairs(C.sheriff_codes or {}) do
-    SHERIFF[code] = true
-end
 local by_car, logged_models = {}, {}
 local function band_for(cop)
     local cached = by_car[cop.veh]
     if cached then
         return cached
     end
-    local sheriff = false
-    if cop.driver then
-        local ok, model = pcall(vise.native.call, "ENTITY::GET_ENTITY_MODEL", "h->u64", cop.driver)
-        if ok and type(model) == "string" then
-            local key = "0x" .. string.upper(string.sub(model, 3))
-            local a = AGENCIES[key]
-            sheriff = a ~= nil and SHERIFF[a.code] == true
-            if not logged_models[key] then
-                logged_models[key] = true
-                U.log(string.format("detector: officer %s (%s) -> %s band", if a then a.name else key,
-                    if a then a.code else "?", if sheriff then "K" else "Ka"))
-            end
-        end
+    local who = U.officer(cop.driver)
+    local sheriff = who ~= nil and who.agency == "sheriff"
+    if who and not logged_models[who.name] then
+        logged_models[who.name] = true
+        U.log(string.format("detector: officer %s (%s) -> %s band", who.name, who.code, if sheriff then "K" else "Ka"))
     end
     local band = if sheriff then BANDS[1] elseif vise.joaat(tostring(cop.veh)) % 2 == 0 then BANDS[2] else BANDS[3]
     by_car[cop.veh] = band

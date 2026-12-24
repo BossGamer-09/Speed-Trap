@@ -345,16 +345,68 @@ local function unmarked(v)
 end
 
 local rolls_reset_at = 600
-local function runs_radar(v)
+-- This car's speed gear: "off", "constant", "instant" or "laser" (see radar_setups in the config).
+local function radar_mode(v, driver)
     if U.clock > rolls_reset_at then
         rolls_reset_at = U.clock + 600
         table.clear(radar_roll)
         table.clear(unmarked_roll)
     end
-    if radar_roll[v] == nil then
-        radar_roll[v] = unit_of(v) ~= nil or not U.is_night() or random() < C.night_radar_share
+    local mode = radar_roll[v]
+    if mode then
+        return mode
     end
-    return radar_roll[v]
+    if unit_of(v) then
+        mode = "constant"                               -- the mod's own radar units
+    else
+        local who = U.officer(driver)
+        local shares = (C.radar_setups or {})[who and who.agency or "police"]
+            or { off = 0.3, constant = 0.35, instant = 0.25, laser = 0.1 }
+        local r, acc = random(), 0
+        mode = "off"
+        for _, m in ipairs({ "constant", "instant", "laser", "off" }) do
+            acc += shares[m] or 0
+            if r < acc then
+                mode = m
+                break
+            end
+        end
+        if mode ~= "off" and U.is_night() and random() >= C.night_radar_share then
+            mode = "off"
+        end
+        if (mode == "constant" or mode == "instant") and road.class == "freeway" and random() < (C.freeway_laser_share or 0) then
+            mode = "laser"
+        end
+        log(string.format("patrol car radar: %s (%s)", mode, if who then who.agency .. " " .. who.code else "unknown officer"))
+    end
+    radar_roll[v] = mode
+    return mode
+end
+
+-- Can the radar detector hear this car right now? Constant-on always; instant-on only during a burst
+-- (fired at other traffic now and then, or at you); laser and no-radar cars never.
+local burst_until = {}
+local function on_air(cop, range, firing_at_you)
+    if cop.unmarked or not cop.radar then
+        return false
+    end
+    local mode = cop.mode
+    if mode == "constant" then
+        return true
+    elseif mode ~= "instant" then
+        return false
+    end
+    if (burst_until[cop.veh] or 0) > U.clock then
+        return true
+    end
+    local fire = firing_at_you or (cop.d <= range * (C.instant_burst_reach or 1.6)
+        and random() < (C.instant_burst_chance_per_second or 0.12) * SCAN_STEP)
+    if fire then
+        local b = C.instant_burst_seconds or { 1.2, 2.5 }
+        burst_until[cop.veh] = U.clock + b[1] + random() * (b[2] - b[1])
+        return true
+    end
+    return false
 end
 
 -- Police cars within `range` of p: { veh, driver?, at, d, radar }.
@@ -370,7 +422,8 @@ local function police_near(p, range, mine)
         local vp = pos(v)
         local d = vp and dist(vp, p)
         if d and d <= range then
-            table.insert(list, { veh = v, driver = driver, at = vp, d = d, radar = runs_radar(v), unmarked = unmarked(v) })
+            local mode = radar_mode(v, driver)
+            table.insert(list, { veh = v, driver = driver, at = vp, d = d, radar = mode ~= "off", mode = mode, unmarked = unmarked(v) })
         end
     end
     for _, ped in ipairs(U.peds_near(p, range, 64)) do
@@ -1081,7 +1134,7 @@ local function chase_scan(p, mine)
     local reach = if HUD.detector_on() then range * C.detector_range_multiplier else range
     local nearest_radar, nearest_cop = nil, nil
     for _, cop in ipairs(police_near(p, reach, mine)) do
-        if cop.radar and not cop.unmarked then
+        if on_air(cop, range, false) then
             nearest_radar, nearest_cop = cop.d, cop
             break
         end
@@ -1160,17 +1213,20 @@ local function check(dt, player, mine, p)
     local witness, radar_witness = nil, nil
     local live = {}
     for _, cop in ipairs(cops) do
-        if cop.radar and not cop.unmarked and nearest_radar == nil then
-            nearest_radar, nearest_cop = cop.d, cop
-        end
+        local clocking = false
         if cop.d <= range and sees(cop.veh, mine) then
             witness = witness or cop
             if cop.radar and over >= C.warn_from_mph then
+                clocking = true
                 live[cop.veh] = (lock[cop.veh] or 0) + SCAN_STEP
                 if live[cop.veh] >= C.lock_seconds and radar_witness == nil then
                     radar_witness = cop
                 end
             end
+        end
+        -- An instant-on car that's clocking you fires at you: the detector hears it (too late, mostly).
+        if nearest_radar == nil and on_air(cop, range, clocking) then
+            nearest_radar, nearest_cop = cop.d, cop
         end
     end
     lock = live
@@ -1648,10 +1704,19 @@ vise.on_tick(function(dt)
         tick_stop(dt, player, mine, p)
         return
     end
-    if not mine or U.mission_active() then
+    if not mine then
         lock, recog, pending = {}, 0, {}
         V.reset()
         HUD.reset_sign()
+        return
+    end
+    if U.mission_active() then
+        -- No tickets during missions, but the detector keeps working.
+        lock, recog, pending = {}, 0, {}
+        V.reset()
+        HUD.reset_sign()
+        update_road(p)
+        chase_scan(p, mine)
         return
     end
     if H.get_wanted_level then

@@ -219,6 +219,37 @@ function M.speed(e)
     local v = N("ENTITY::GET_ENTITY_SPEED", "h->f32", e)
     return if type(v) == "number" then v else 0
 end
+-- The agency of a police officer, from the area code in their model name: "sheriff", "police" or nil
+-- when the model isn't in the table. Cached per ped.
+local okA, AGENCIES = pcall(require, "speed_trap_agencies")
+if not okA or type(AGENCIES) ~= "table" then
+    AGENCIES = {}
+end
+local agency_of = setmetatable({}, { __mode = "k" })
+function M.officer(ped)
+    if not ped then
+        return nil
+    end
+    local hit = agency_of[ped]
+    if hit ~= nil then
+        return hit or nil
+    end
+    local ok, model = pcall(vise.native.call, "ENTITY::GET_ENTITY_MODEL", "h->u64", ped)
+    local a = ok and type(model) == "string" and AGENCIES["0x" .. string.upper(string.sub(model, 3))] or nil
+    local info = false
+    if a then
+        local sheriff = false
+        for _, code in ipairs(M.C.sheriff_codes or {}) do
+            sheriff = sheriff or code == a.code
+        end
+        info = { code = a.code, name = a.name, agency = if sheriff then "sheriff" else "police" }
+    elseif ok and type(model) == "string" then
+        info = { code = "?", name = model, agency = "police" }
+    end
+    agency_of[ped] = info
+    return info or nil
+end
+
 function M.heading(e)
     local v = N("ENTITY::GET_ENTITY_HEADING", "h->f32", e)
     return if type(v) == "number" then v else nil

@@ -28,6 +28,25 @@ return {
     night_from_hour = 22,
     night_to_hour = 5,
     night_radar_share = 0.45,
+    -- Each patrol car's speed gear, rolled per car (shares add up to 1). Based on how Florida agencies work:
+    -- radar and laser are both approved, gear and certified operators are spread unevenly, and many
+    -- officers keep radar on standby and fire it only at a target ("instant-on").
+    --   off      no radar running (not equipped, or busy with other calls)
+    --   constant always transmitting: the detector warns you early, from well beyond radar range
+    --   instant  silent until the officer fires a short burst at traffic: little or no warning
+    --   laser    a lidar gun: clocks you like radar but a radar detector can't see it at all
+    radar_setups = {
+        sheriff = { off = 0.40, constant = 0.25, instant = 0.25, laser = 0.10 },
+        police = { off = 0.30, constant = 0.35, instant = 0.25, laser = 0.10 },
+    },
+    -- On freeways more of the running radar is laser (state troopers on the interstate): this share
+    -- of constant/instant cars switch to laser there.
+    freeway_laser_share = 0.15,
+    -- Instant-on cars fire at other traffic now and then: the chance per second, within this many
+    -- times the radar range, and how long a burst lasts (seconds). They always fire when they clock you.
+    instant_burst_chance_per_second = 0.12,
+    instant_burst_reach = 1.6,
+    instant_burst_seconds = { 1.2, 2.5 },
 
     -- ================================================================ radar
     radar_range_m = 55,
