@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.6.0
+
+- **BG-RADAR detector display.** With the radar detector on, a dash unit sits at the top of the screen:
+  - your speed, in a box that turns red during an alert
+  - an arrow pointing to the radar car (front, rear, left or right of your car), flashing when the signal is strong
+  - the band (K or Ka) and frequency; each patrol car keeps its own band
+  - a 10-bar signal meter, green to red, that fills as you get closer
+
+  Move it, resize it or turn it off in F10; turn it on or off from the Options tab. With the display on, the "police radar ahead" banner no longer shows.
+
 ## 2.5.0
 
 - **Officer on the map:** the patrol car pulling you over is marked on your map and minimap until the stop ends.

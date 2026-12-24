@@ -4,7 +4,7 @@
 
 Speed Trap is a Luau script for the [VISE](https://github.com/letilav0/VISE) script hook on VODKA. It also adds **Traffic Court**, an app on the in-game phone with your licence, tickets, notices, court and settings.
 
-![Version](https://img.shields.io/badge/version-2.5.0-blue) ![Game build](https://img.shields.io/badge/game%20build-1.0.2.1-lightgrey) ![VISE](https://img.shields.io/badge/VISE-0.9.7-lightgrey) ![License](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-2.6.0-blue) ![Game build](https://img.shields.io/badge/game%20build-1.0.2.1-lightgrey) ![VISE](https://img.shields.io/badge/VISE-0.9.7-lightgrey) ![License](https://img.shields.io/badge/license-MIT-green)
 
 > Fan-made mod for single player. Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
 
@@ -34,11 +34,11 @@ Speed Trap is a Luau script for the [VISE](https://github.com/letilav0/VISE) scr
 
 ## Quick start
 
-1. Download `Speed-Trap-v2.5.0.zip` from **[Releases](../../releases)** and extract it.
+1. Download `Speed-Trap-v2.6.0.zip` from **[Releases](../../releases)** and extract it.
 2. Run **`Install.cmd`**.
 3. Start the game and drive. Speed past a police car and see what happens.
 
-`vise.log` in your VODKA folder should show `[SpeedTrap] Speed Trap 2.5.0 loaded`.
+`vise.log` in your VODKA folder should show `[SpeedTrap] Speed Trap 2.6.0 loaded`.
 
 ---
 
@@ -94,7 +94,7 @@ After a call comes in, there are no other witness calls for 3 minutes, and none 
 
   <img src="docs/images/sign-45.png" alt="Speed limit 45, under the limit" width="80"> <img src="docs/images/sign-45-orange.png" alt="Speed limit 45, over the limit" width="80"> <img src="docs/images/sign-45-red.png" alt="Speed limit 45, ticket likely" width="80"> <img src="docs/images/sign-work.png" alt="Work zone 25" width="80"> <img src="docs/images/sign-school.png" alt="School zone 20" width="80"> <img src="docs/images/sign-metric-70.png" alt="Metric round sign, 70" width="80">
 
-- **Radar detector** ($600) beeps near police radar. It is illegal: if an officer finds it at a stop, you're fined $400 and may lose it.
+- **Radar detector** ($600) beeps near police radar, and shows the **BG-RADAR** dash display at the top of the screen. It has your speed in a box that turns red on an alert, an arrow pointing to the radar (front, rear, left or right), the band (K or Ka) and frequency, and a 10-bar signal meter that fills as you get closer. A strong signal flashes the arrow. It is illegal: if an officer finds it at a stop, you're fined $400 and may lose it.
 - **Unmarked police cars:** about 15% of them, and the detector can't pick them up.
 - **Parked radar units** on freeway shoulders (optional).
 - **Court:** contest a ticket within 7 game days. You pay a $150 fee either way. Win and the fine is refunded and the points removed. Lose and you pay $250 in costs on top. Your chances depend on the offence and your record.
@@ -174,6 +174,7 @@ The tile is on **page 2** of the phone's home screen. Page 1 holds the 14 stock 
 | Witnesses and fleeing give wanted stars | On |
 | Notices on screen: All, Quiet (no tolls or insurance) or Police | All |
 | Speed-limit sign on/off | On |
+| Radar detector display (position and size in F10) | On |
 | Units: game setting, mph (US sign) or km/h (round sign) | Game setting |
 | Parked radar units on freeways | Off |
 | Sign: show only on limit changes or when over | Off |

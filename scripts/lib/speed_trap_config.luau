@@ -234,6 +234,10 @@ return {
     detector_price = 600,
     detector_range_multiplier = 2.2,
     detector_volume = 0.6,
+    detector_display = true,     -- the dash display (speed, arrow to the radar, band, signal bars)
+    detector_x = 0.5,            -- centre of the display, 0..1 across the screen
+    detector_y = 0.075,          -- and down the screen (top centre, like a windscreen mount)
+    detector_size = 0.085,       -- its height as a share of the screen
     detector_confiscate_chance = 0.5,
     history_size = 40,
 

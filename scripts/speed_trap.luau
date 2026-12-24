@@ -1,5 +1,5 @@
 --!nonstrict
--- Speed Trap v2.5.0 - traffic law for GTA VI single player.
+-- Speed Trap v2.6.0 - traffic law for GTA VI single player.
 -- Runs on VISE 0.9.7 (Luau) for build 1.0.2.1. Settings: scripts/lib/speed_trap_config.luau and the
 -- "Speed Trap" window in the VISE menu (F10).
 --
@@ -21,7 +21,7 @@
 -- Files: lib/speed_trap_*.luau (config, util, record, zones, violations, hud, witness, canvas,
 -- screen, phone). Uses lib/game_ui.luau for hints when it is installed (optional).
 
-local VERSION = "2.5.0"
+local VERSION = "2.6.0"
 
 local function need(name)
     local ok, m = pcall(require, name)
@@ -42,6 +42,7 @@ end
 -- The phone app is optional: the rest works without it.
 local PhoneApp = need("speed_trap_phone")
 local Witness = need("speed_trap_witness")
+local Radar = need("speed_trap_radar")   -- the detector's dash display (optional)
 
 local C, H = U.C, U.H
 local N, guess, log, dbg = U.N, U.guess, U.log, U.dbg
@@ -68,6 +69,10 @@ local opt = {
     sign_on = U.load("sign_on", C.hud_sign ~= "off"),
     units = U.load("units", 0),
     notices = U.load("notice_mode", 0),
+    detector_display = U.load("detector_display", C.detector_display ~= false),
+    detector_x = U.load("detector_x", C.detector_x),
+    detector_y = U.load("detector_y", C.detector_y),
+    detector_size = U.load("detector_size", C.detector_size),
     sign_pulse = U.load("sign_pulse", C.sign_pulse ~= false),
     witness_dispatch = U.load("witness_dispatch", C.witness_dispatch ~= false),
     wanted = U.load("wanted_stars", C.wanted_stars ~= false),
@@ -1129,12 +1134,12 @@ local function check(dt, player, mine, p)
     local range = if freeway then C.freeway_radar_range_m else C.radar_range_m
     local reach = if HUD.detector_on() then range * C.detector_range_multiplier else range
     local cops = police_near(p, reach, mine)
-    local nearest_radar = nil
+    local nearest_radar, nearest_cop = nil, nil
     local witness, radar_witness = nil, nil
     local live = {}
     for _, cop in ipairs(cops) do
         if cop.radar and not cop.unmarked and nearest_radar == nil then
-            nearest_radar = cop.d
+            nearest_radar, nearest_cop = cop.d, cop
         end
         if cop.d <= range and sees(cop.veh, mine) then
             witness = witness or cop
@@ -1147,7 +1152,10 @@ local function check(dt, player, mine, p)
         end
     end
     lock = live
-    HUD.detector_tick(nearest_radar, range, p)
+    HUD.detector_tick(nearest_radar, range, p, opt.detector_display and Radar ~= nil)
+    if Radar and opt.detector_display and HUD.detector_on() then
+        Radar.update(nearest_cop, range, range * C.detector_range_multiplier, mine, p, mph)
+    end
 
     -- 1. Recognised: a witness lookout, suspended licence, warrant, or a car on file.
     local look = lookout_active()
@@ -1369,6 +1377,7 @@ local SETTINGS = {
     { label = "NOTICES", key = "notices", store = "notice_mode", min = 0, max = 2, step = 1,
         show = function(v) return if v == 1 then "QUIET" elseif v == 2 then "POLICE" else "ALL" end },
     { label = "SPEED SIGN", key = "sign_on", store = "sign_on" },
+    { label = "DETECTOR DISPLAY", key = "detector_display", store = "detector_display" },
     { label = "UNITS", key = "units", store = "units", min = 0, max = 2, step = 1,
         show = function(v) return if v == 1 then "MPH" elseif v == 2 then "KM/H" else "GAME" end },
     { label = "SIGN: SMART SHOW", key = "sign_smart", store = "sign_smart" },
@@ -1504,6 +1513,12 @@ vise.on_tick(function(dt)
     if not okd then
         log("sign error: " .. tostring(errd))
     end
+    if Radar and opt.detector_display then
+        local okr, errr = pcall(Radar.draw, opt.detector_x, opt.detector_y, opt.detector_size)
+        if not okr then
+            log("detector display error: " .. tostring(errr))
+        end
+    end
     U.game_tick()
     R.tick()
     tick_insurance()
@@ -1557,6 +1572,9 @@ end)
 vise.on_unload(function()
     pcall(remove_officer_blip)
     pcall(HUD.unload_sign)
+    if Radar then
+        pcall(Radar.unload)
+    end
     pcall(remove_search_blip)
     pcall(U.unload_notice_icon)
     if phone_app then
@@ -1665,6 +1683,26 @@ if vise.ui and vise.ui.on_menu then
             if nmc then
                 opt.notices = nm
                 U.save("notice_mode", nm)
+            end
+            local dd, ddc = ui.checkbox("Radar detector display", opt.detector_display)
+            if ddc then
+                opt.detector_display = dd
+                U.save("detector_display", dd)
+            end
+            local dxv, dxc = ui.slider_float("Detector left/right", opt.detector_x, 0.0, 1.0)
+            if dxc then
+                opt.detector_x = dxv
+                U.save("detector_x", dxv)
+            end
+            local dyv, dyc = ui.slider_float("Detector up/down", opt.detector_y, 0.0, 1.0)
+            if dyc then
+                opt.detector_y = dyv
+                U.save("detector_y", dyv)
+            end
+            local dsv, dsc = ui.slider_float("Detector size", opt.detector_size, 0.04, 0.2)
+            if dsc then
+                opt.detector_size = dsv
+                U.save("detector_size", dsv)
             end
             local so, soc = ui.checkbox("Show the speed-limit sign", opt.sign_on)
             if soc then
