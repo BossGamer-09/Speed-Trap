@@ -159,13 +159,26 @@ function M.update(cop, range, reach, me, p, mph)
         alert = nil
         return
     end
-    -- Bearing to the radar relative to the way your car faces. GTA headings: 0 north, counter-clockwise.
-    local h = U.heading(me) or 0
-    local dx, dy = cop.at.x - p.x, cop.at.y - p.y
-    local world = math.deg(math.atan2(-dx, dy))
-    local rel = (world - h + 540) % 360 - 180      -- -180..180, positive = to your left
+    -- Where the radar is relative to your car, from the game itself: x = to your right, y = ahead.
+    -- (Doesn't depend on how this game counts headings.) Falls back to the heading if that fails.
+    local ok, rx, ry = pcall(vise.native.call, "ENTITY::GET_OFFSET_FROM_ENTITY_GIVEN_WORLD_COORDS", "h,v3->v3",
+        me, cop.at.x, cop.at.y, cop.at.z)
+    local how = "offset"
+    if not ok or type(rx) ~= "number" or type(ry) ~= "number" then
+        how = "heading"
+        local h = math.rad(U.heading(me) or 0)
+        local dx, dy = cop.at.x - p.x, cop.at.y - p.y
+        -- Forward (-sin h, cos h) and right (cos h, sin h) for GTA headings (0 north, counter-clockwise).
+        rx = dx * math.cos(h) + dy * math.sin(h)
+        ry = -dx * math.sin(h) + dy * math.cos(h)
+    end
+    local rel = math.deg(math.atan2(rx, ry))        -- -180..180: 0 ahead, positive = to your right
     local dir = if math.abs(rel) <= 50 then "up" elseif math.abs(rel) >= 130 then "down"
-        elseif rel > 0 then "left" else "right"
+        elseif rel > 0 then "right" else "left"
+    if not alert or alert.dir ~= dir then
+        U.log(string.format("detector arrow %s (%s: right %.0f m, ahead %.0f m, %.0f deg, %.0f m away)",
+            dir, how, rx, ry, rel, cop.d))
+    end
     local near = range * 0.35
     local strength = math.clamp(1 - (cop.d - near) / math.max(1, reach - near), 0.05, 1)
     alert = { dir = dir, strength = strength, band = band_for(cop.veh), seen_at = U.clock }

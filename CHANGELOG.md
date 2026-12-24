@@ -12,6 +12,7 @@
 - **Move mode.** Place the detector display or the speed-limit sign anywhere on screen with a live preview: arrows or D-pad to move (Shift for faster), Page Up/Down or RB/LB to resize, Enter or A to save, Backspace or B to cancel. Start it from MOVE DETECTOR / MOVE SIGN on the Options tab or from F10.
 - The Options tab scrolls when its rows don't fit.
 - The detector (display and beeps) keeps working while you have wanted stars; only tickets pause in a chase.
+- Detector arrows take the radar's position relative to your car from the game, so they point the right way.
 - Fixed: a witness star could be reported as lost a moment after it was given, ending the lookout.
 
 ## 2.5.0
