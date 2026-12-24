@@ -1070,6 +1070,28 @@ local function lookout_active()
     return lookout
 end
 
+-- During a chase: only the radar detector (beeps and display), no tickets or witnesses.
+local function chase_scan(p, mine)
+    if U.clock < scan_at then
+        return
+    end
+    scan_at = U.clock + SCAN_STEP
+    local mph = U.speed(mine) * U.MPS_TO_MPH
+    local range = if road.class == "freeway" then C.freeway_radar_range_m else C.radar_range_m
+    local reach = if HUD.detector_on() then range * C.detector_range_multiplier else range
+    local nearest_radar, nearest_cop = nil, nil
+    for _, cop in ipairs(police_near(p, reach, mine)) do
+        if cop.radar and not cop.unmarked then
+            nearest_radar, nearest_cop = cop.d, cop
+            break
+        end
+    end
+    HUD.detector_tick(nearest_radar, range, p, opt.detector_display and Radar ~= nil)
+    if Radar and opt.detector_display and HUD.detector_on() then
+        Radar.update(nearest_cop, range, reach, mine, p, mph)
+    end
+end
+
 local function check(dt, player, mine, p)
     local mph = U.speed(mine) * U.MPS_TO_MPH
     last_mph = mph
@@ -1636,10 +1658,15 @@ vise.on_tick(function(dt)
         local okw, level = H.get_wanted_level(player)
         if okw and type(level) == "number" and level > 0 then
             lock, recog, pending = {}, 0, {}
+            -- No tickets in a chase, but the detector keeps working.
+            my_model = N("ENTITY::GET_ENTITY_MODEL", "h->u64", mine)
+            update_road(p)
+            chase_scan(p, mine)
             return
         end
         -- Our stars are gone and nobody cleared them: you lost the police, so the lookout ends too.
-        if okw and level == 0 and st_stars > 0 then
+        -- (A new level reads back only a frame later, so not right after we set it.)
+        if okw and level == 0 and st_stars > 0 and not wanted_check then
             st_stars = 0
             lookout = nil
             remove_search_blip()

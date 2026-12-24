@@ -129,12 +129,12 @@ end
 local function bars(lit)
     return function(c)
         for i = 1, 10 do
-            local x = (i - 1) * 22
+            local x = (i - 1) * 18
             local on = i <= lit
             local col = if on then BAR_COLORS[i] else DIM
             -- A slight slant: each bar is two offset halves.
-            c:rect(x + 3, 0, 15, 5, col)
-            c:rect(x, 5, 15, 5, col)
+            c:rect(x + 3, 0, 12, 5, col)
+            c:rect(x, 5, 12, 5, col)
         end
     end
 end
@@ -224,7 +224,7 @@ function M.draw(x, y, size, preview)
 
     if not a then
         put(picture("ready", Canvas.text_width("READY", 4), 28, label("READY", 4, DIM)), 250, 60, x, y, unit)
-        put(picture("bars0", 220, 10, bars(0)), 250, 108, x, y, unit)
+        put(picture("meter0", 180, 10, bars(0)), 250, 108, x, y, unit)
         return
     end
     -- Strong signals flash the arrow.
@@ -236,7 +236,7 @@ function M.draw(x, y, size, preview)
     put(picture("band_" .. a.band.band, Canvas.text_width(a.band.band, 5), 35, label(a.band.band, 5, RED)), 250, 30, x, y, unit)
     put(picture("freq_" .. a.band.freq, Canvas.text_width(a.band.freq, 3), 21, label(a.band.freq, 3, AMBER)), 250, 76, x, y, unit)
     local lit = math.clamp(math.ceil(a.strength * 10), 1, 10)
-    put(picture("bars" .. lit, 220, 10, bars(lit)), 250, 108, x, y, unit)
+    put(picture("meter" .. lit, 180, 10, bars(lit)), 250, 108, x, y, unit)
 end
 
 function M.unload()
