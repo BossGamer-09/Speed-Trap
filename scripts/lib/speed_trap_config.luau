@@ -189,7 +189,7 @@ return {
     -- Seconds before the call reaches the police.
     witness_delay_min = 8,
     witness_delay_max = 20,
-    witness_cooldown_seconds = 90,
+    witness_cooldown_seconds = 180,   -- after a call comes in, no other witness calls for this long
     -- Witnesses never fine you. A call puts police on the lookout for your car: for this long, cops
     -- recognise it from further away and twice as fast, and the one who does pulls you over.
     lookout_seconds = 240,
@@ -206,6 +206,7 @@ return {
     -- Witness calls send the nearest manned patrol car within this range after you, lights on. It has
     -- this long to get within the arrive distance; until then you can't be done for evading.
     witness_dispatch = true,
+    officer_blip = true,              -- mark the patrol car pulling you over on the map
     witness_dispatch_range_m = 400,
     witness_dispatch_seconds = 90,
     witness_dispatch_arrive_m = 60,

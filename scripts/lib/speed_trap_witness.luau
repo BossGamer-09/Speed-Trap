@@ -32,6 +32,7 @@ function M.tick(dt, p, me, kind, mph, limit, over)
     for i, call in ipairs(calls) do
         if U.clock >= call.at then
             table.remove(calls, i)
+            cool = C.witness_cooldown_seconds   -- counted from when the call comes in
             return call
         end
     end

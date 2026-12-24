@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.5.0
+
+- **Officer on the map:** the patrol car pulling you over is marked on your map and minimap until the stop ends.
+- **Witness cooldown:** after a witness call comes in, there are no other witness calls for 3 minutes (was 90 seconds from when the witness started calling), and none while police are already looking for your car.
+- **Quieter notifications:** new **Notices** setting. All, Quiet (police, tickets, court and licence) or Police only. Hidden notices still go to the Notices tab.
+- **Sign and units settings:** turn the speed-limit sign on or off, and pick units (game setting, mph with the US sign, or km/h with the round sign) from the app or F10.
+- The Options tab fits all 12 settings.
+
 ## 2.4.3
 
 - **Wanted stars work.** GTA VI ignores the old `SET_PLAYER_WANTED_LEVEL` call. Speed Trap now uses `VI_RAISE_PLAYER_WANTED_LEVEL`, and reads and clears stars with the player's ped, not the player ID. Witness calls and reckless driving give 1 star, and fleeing a stop gives 2.

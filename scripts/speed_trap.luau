@@ -1,5 +1,5 @@
 --!nonstrict
--- Speed Trap v2.4.3 - traffic law for GTA VI single player.
+-- Speed Trap v2.5.0 - traffic law for GTA VI single player.
 -- Runs on VISE 0.9.7 (Luau) for build 1.0.2.1. Settings: scripts/lib/speed_trap_config.luau and the
 -- "Speed Trap" window in the VISE menu (F10).
 --
@@ -21,7 +21,7 @@
 -- Files: lib/speed_trap_*.luau (config, util, record, zones, violations, hud, witness, canvas,
 -- screen, phone). Uses lib/game_ui.luau for hints when it is installed (optional).
 
-local VERSION = "2.4.3"
+local VERSION = "2.5.0"
 
 local function need(name)
     local ok, m = pcall(require, name)
@@ -65,6 +65,9 @@ local opt = {
     sign_y = U.load("sign2_y", C.sign_y),
     sign_size = U.load("sign2_size", C.sign_size),
     sign_smart = U.load("sign_smart", C.sign_smart == true),
+    sign_on = U.load("sign_on", C.hud_sign ~= "off"),
+    units = U.load("units", 0),
+    notices = U.load("notice_mode", 0),
     sign_pulse = U.load("sign_pulse", C.sign_pulse ~= false),
     witness_dispatch = U.load("witness_dispatch", C.witness_dispatch ~= false),
     wanted = U.load("wanted_stars", C.wanted_stars ~= false),
@@ -515,6 +518,38 @@ local function reckless(off, cop)
     wanted(C.reckless_wanted_level, "reckless stop")
 end
 
+-- A map blip on the patrol car pulling you over, moved with it every frame (the same coords blip and
+-- SET_BLIP_COORDS RydeME used; a blip tied to the entity would need guessed arguments).
+local OFFICER_STYLE = 0x1857A152   -- BLIP_STYLE_OBJECTIVE
+local officer_blip = nil
+local function remove_officer_blip()
+    if officer_blip then
+        local b = buffer.create(4)
+        buffer.writei32(b, 0, officer_blip)
+        N("MAP::REMOVE_BLIP", "buf->", b)
+        officer_blip = nil
+    end
+end
+local function update_officer_blip(veh)
+    if not C.officer_blip then
+        return
+    end
+    local q = pos(veh)
+    if not q then
+        return
+    end
+    if officer_blip then
+        if N("MAP::SET_BLIP_COORDS", "i32,v3->b", officer_blip, q.x, q.y, q.z) ~= false then
+            return
+        end
+        officer_blip = nil
+    end
+    local id = N("MAP::BLIP_ADD_FOR_COORDS", "u32,v3->i32", OFFICER_STYLE, q.x, q.y, q.z)
+    if type(id) == "number" and id ~= 0 then
+        officer_blip = id
+    end
+end
+
 local function begin_stop(cop, off)
     off.zone = off.zone or road.zone
     stop = { veh = cop.veh, driver = cop.driver, off = off, phase = "lights", t = 0.0, still = 0.0, chasing = false }
@@ -549,6 +584,7 @@ local function release_cop(s)
 end
 
 local function end_stop(why)
+    remove_officer_blip()
     if stop then
         release_cop(stop)
         log("stop ends: " .. why)
@@ -672,6 +708,7 @@ local function tick_stop(dt, player, mine, p)
         return
     end
     local cp = pos(s.veh)
+    update_officer_blip(s.veh)
     local gap = if cp then dist(cp, p) else 9999
     local speed = if mine then U.speed(mine) else 0
     if s.dispatched then
@@ -1065,7 +1102,8 @@ local function check(dt, player, mine, p)
         elseif not bad and road.on_road and over >= threshold then
             bad = "speeding"
         end
-        local call = Witness.tick(dt, p, player, if stop then nil else bad, mph, limit, over)
+        -- No new witnesses while police already look for your car.
+        local call = Witness.tick(dt, p, player, if stop or lookout_active() then nil else bad, mph, limit, over)
         if call then
             witness_call(call, p, mine)
         end
@@ -1328,6 +1366,11 @@ local SETTINGS = {
     { label = "WITNESS PATROL CARS", key = "witness_dispatch", store = "witness_dispatch" },
     { label = "WANTED STARS", key = "wanted", store = "wanted_stars" },
     { label = "PARKED RADAR UNITS", key = "spawn_units", store = "spawn_units" },
+    { label = "NOTICES", key = "notices", store = "notice_mode", min = 0, max = 2, step = 1,
+        show = function(v) return if v == 1 then "QUIET" elseif v == 2 then "POLICE" else "ALL" end },
+    { label = "SPEED SIGN", key = "sign_on", store = "sign_on" },
+    { label = "UNITS", key = "units", store = "units", min = 0, max = 2, step = 1,
+        show = function(v) return if v == 1 then "MPH" elseif v == 2 then "KM/H" else "GAME" end },
     { label = "SIGN: SMART SHOW", key = "sign_smart", store = "sign_smart" },
     { label = "SIGN: PULSE WHEN RED", key = "sign_pulse", store = "sign_pulse" },
     { label = "SIGN SIZE", key = "sign_size", store = "sign2_size", min = 0.04, max = 0.14, step = 0.01,
@@ -1418,6 +1461,7 @@ vise.on_tick(function(dt)
     end
     dt = math.clamp(type(dt) == "number" and dt or 0.016, 0, 0.25)
     U.clock += dt
+    U.units_mode, U.notice_mode = opt.units, opt.notices
     U.pump_notices()
     if wanted_check and U.clock >= wanted_check.at then
         local after = wanted_level()
@@ -1453,7 +1497,10 @@ vise.on_tick(function(dt)
         return
     end
     -- Last frame's sign (check() below sets it); hidden when check() stops asking for it.
-    local okd, errd = pcall(HUD.draw, opt.sign_x, opt.sign_y, opt.sign_size, opt.sign_smart, opt.sign_pulse)
+    local okd, errd = true, nil
+    if opt.sign_on then
+        okd, errd = pcall(HUD.draw, opt.sign_x, opt.sign_y, opt.sign_size, opt.sign_smart, opt.sign_pulse)
+    end
     if not okd then
         log("sign error: " .. tostring(errd))
     end
@@ -1508,6 +1555,7 @@ vise.on_tick(function(dt)
 end)
 
 vise.on_unload(function()
+    pcall(remove_officer_blip)
     pcall(HUD.unload_sign)
     pcall(remove_search_blip)
     pcall(U.unload_notice_icon)
@@ -1613,6 +1661,21 @@ if vise.ui and vise.ui.on_menu then
                 opt.sign_size = ss
                 U.save("sign2_size", ss)
             end
+            local nm, nmc = ui.slider_int("Notices: 0 all, 1 quiet (no tolls/insurance), 2 police only", opt.notices, 0, 2)
+            if nmc then
+                opt.notices = nm
+                U.save("notice_mode", nm)
+            end
+            local so, soc = ui.checkbox("Show the speed-limit sign", opt.sign_on)
+            if soc then
+                opt.sign_on = so
+                U.save("sign_on", so)
+            end
+            local un, unc = ui.slider_int("Units: 0 game setting, 1 mph, 2 km/h", opt.units, 0, 2)
+            if unc then
+                opt.units = un
+                U.save("units", un)
+            end
             local sm, smc = ui.checkbox("Sign only on limit changes and when over", opt.sign_smart)
             if smc then
                 opt.sign_smart = sm
@@ -1694,7 +1757,7 @@ if vise.ui and vise.ui.on_menu then
             end
             if ui.button("Test notice") then
                 table.insert(requests, function()
-                    U.text("Leonida Traffic Court", "Test notice: police and court notices look like this, split into parts when long.")
+                    U.text("Leonida Traffic Court", "Test notice: Speed Trap notices look like this, above the minimap.")
                 end)
             end
             ui.text("Speed Trap " .. VERSION)

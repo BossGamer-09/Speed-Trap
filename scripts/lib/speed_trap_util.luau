@@ -334,14 +334,21 @@ function M.prime()
         metric = N("MISC::SHOULD_USE_METRIC_MEASUREMENTS", "->b") == true
     end
 end
+-- Units: 0 follows the game's setting, 1 mph (US sign), 2 km/h (round sign). Set by the main script.
+M.units_mode = 0
 function M.metric()
+    if M.units_mode == 1 then
+        return false
+    elseif M.units_mode == 2 then
+        return true
+    end
     return metric == true
 end
 function M.speed_text(mph)
     if metric == nil then
         metric = N("MISC::SHOULD_USE_METRIC_MEASUREMENTS", "->b") == true
     end
-    if metric then
+    if M.metric() then
         return string.format("%d km/h", floor(mph * 1.609344 + 0.5))
     end
     return string.format("%d mph", floor(mph + 0.5))
@@ -562,7 +569,17 @@ end
 -- A record notice from `from` (court, police, toll, DMV, insurer), merged with others that arrive
 -- within a few seconds. Messages-app texts were tried in 2.0.1 and removed: VISE 0.9.7 stops the stock
 -- chats opening once a mod chat is opened.
+-- Which record notices show on screen (all are kept in the app's Notices tab). Set by the main script:
+-- 0 all, 1 quiet (police, tickets, court and licence only: no tolls or insurance), 2 police only.
+M.notice_mode = 0
+local QUIET = { ["Leonida Police"] = true, ["Leonida Traffic Court"] = true, ["Leonida DMV"] = true }
+local POLICE = { ["Leonida Police"] = true }
 function M.text(from, body)
+    local allow = if M.notice_mode == 2 then POLICE elseif M.notice_mode == 1 then QUIET else nil
+    if allow and not allow[from] then
+        pcall(remember_notice, from, (string.gsub(body, "%c", " ")))
+        return
+    end
     if not has_card() then
         M.notify(from, body, 8)
         return

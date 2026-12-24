@@ -4,7 +4,7 @@
 
 Speed Trap is a Luau script for the [VISE](https://github.com/letilav0/VISE) script hook on VODKA. It also adds **Traffic Court**, an app on the in-game phone with your licence, tickets, notices, court and settings.
 
-![Version](https://img.shields.io/badge/version-2.4.3-blue) ![Game build](https://img.shields.io/badge/game%20build-1.0.2.1-lightgrey) ![VISE](https://img.shields.io/badge/VISE-0.9.7-lightgrey) ![License](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-2.5.0-blue) ![Game build](https://img.shields.io/badge/game%20build-1.0.2.1-lightgrey) ![VISE](https://img.shields.io/badge/VISE-0.9.7-lightgrey) ![License](https://img.shields.io/badge/license-MIT-green)
 
 > Fan-made mod for single player. Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
 
@@ -34,11 +34,11 @@ Speed Trap is a Luau script for the [VISE](https://github.com/letilav0/VISE) scr
 
 ## Quick start
 
-1. Download `Speed-Trap-v2.4.3.zip` from **[Releases](../../releases)** and extract it.
+1. Download `Speed-Trap-v2.5.0.zip` from **[Releases](../../releases)** and extract it.
 2. Run **`Install.cmd`**.
 3. Start the game and drive. Speed past a police car and see what happens.
 
-`vise.log` in your VODKA folder should show `[SpeedTrap] Speed Trap 2.4.3 loaded`.
+`vise.log` in your VODKA folder should show `[SpeedTrap] Speed Trap 2.5.0 loaded`.
 
 ---
 
@@ -61,7 +61,7 @@ Patrol cars within radar range (55 m, or 95 m on freeways) clock you once they h
 ### Traffic stops or mailed bills
 When you're clocked, it's either a **traffic stop** (60% of the time, 70% on freeways) or a **bill** taken from your bank.
 
-- **The stop:** the officer turns on the lights and follows you. Stop within 30 seconds, stay in the car, and they walk up and write the ticket. If you seem drunk, there's a sobriety test first.
+- **The stop:** the officer turns on the lights and follows you, and their car is marked on your map. Stop within 30 seconds, stay in the car, and they walk up and write the ticket. If you seem drunk, there's a sobriety test first.
 - **Fleeing:** if you get more than 220 m away or don't stop, it's **evading**: a $1,500 fine, 3 points, and your car goes on file.
 - **Wanted stars:** reckless driving gives 1 star and fleeing a stop gives 2. While the police chase you, the game can add more. Pull over and take the ticket and the stars are cleared. Lose the police instead and the stars fade as usual.
 - **Grace period:** after a citation, other police leave you alone for 5 minutes, unless you go 15+ mph faster than what you were cited for, or do something serious.
@@ -87,6 +87,8 @@ Bystanders you blast past may **call the police**. A witness never fines you; th
 - **Police look out for your car** for 4 minutes. They recognise it from farther away and twice as fast, and pull you over when they do.
 - **The search area shows on your map.**
 
+After a call comes in, there are no other witness calls for 3 minutes, and none while police are already looking for your car.
+
 ### Extras
 - **Speed-limit sign** in the corner of the minimap. It shows the limit only, not your speed, coloured like a navigation app's: white when you're fine, orange when you're over, red when a ticket is likely. US style, or round metric style.
 
@@ -98,7 +100,7 @@ Bystanders you blast past may **call the police**. A witness never fines you; th
 - **Court:** contest a ticket within 7 game days. You pay a $150 fee either way. Win and the fine is refunded and the points removed. Lose and you pay $250 in costs on top. Your chances depend on the offence and your record.
 - **Traffic school:** $500 to remove 3 points, once a week.
 - **Car insurance:** taken from your bank every game week. It's $60 plus $35 per licence point, and doubled while you're suspended.
-- **Notices** use the game's own phone notification above the minimap, with its notification sound. Notices that arrive together are merged into one per sender. If the phone notification isn't available, the mod falls back to the notice card.
+- **Notices** use the game's own phone notification above the minimap, with its notification sound. Notices that arrive together are merged into one per sender. Set **Notices** to Quiet (no tolls or insurance) or Police (police only) to cut the rest. Everything still goes to the app's Notices tab. If the phone notification isn't available, the mod falls back to the notice card.
 - **Pauses** during story missions and cutscenes, so you never get pulled over mid-mission.
 
 ---
@@ -170,6 +172,9 @@ The tile is on **page 2** of the phone's home screen. Page 1 holds the 14 stock 
 | Ticket from (mph over) | +6 |
 | Witness calls send a patrol car | On |
 | Witnesses and fleeing give wanted stars | On |
+| Notices on screen: All, Quiet (no tolls or insurance) or Police | All |
+| Speed-limit sign on/off | On |
+| Units: game setting, mph (US sign) or km/h (round sign) | Game setting |
 | Parked radar units on freeways | Off |
 | Sign: show only on limit changes or when over | Off |
 | Sign: pulse when red | On |

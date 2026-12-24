@@ -641,13 +641,9 @@ function M:options()
         local text = if sel and self.editing then "< " .. r.text .. " >" else r.text
         local color = if sel and self.editing then COL.amber elseif r.number then COL.white elseif r.on then COL.green else COL.red
         self:item(y, r.label, text, sel, color)
-        y += 58
+        y += 56   -- 12 rows fit above the footer
     end
-    y += 12
-    for _, line in ipairs(Canvas.wrap("A / ENTER: switch on or off, or change a number with left and right. Same settings as the F10 menu.", 38)) do
-        c:text(MARGIN, y, line, 2, COL.dim)
-        y += 24
-    end
+    c:text(MARGIN, y + 2, "A: CHANGE. SAME AS THE F10 MENU.", 2, COL.dim)
 end
 
 function M:paint()
