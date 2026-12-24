@@ -10,6 +10,7 @@
 
   Turn it on or off from the Options tab or F10. With the display on, the "police radar ahead" banner no longer shows.
 - **New detector alert sounds** in place of the single beep: a fast two-tone warble for Ka band and a softer pulsed tone for K band, with 1 to 3 pulses by signal strength. They are original sounds, made by tools/make_alerts.js. To use your own, replace scripts/speed_trap/alert_ka_1..3.wav and alert_k_1..3.wav (22 kHz mono WAV).
+- **Bands by agency.** County sheriffs run K band; city and state police run Ka (34.700 or 35.500 GHz). The agency comes from the officer driving the car (the area code in their model name). The sheriff codes are set in the config (sheriff_codes).
 - **Move mode.** Place the detector display or the speed-limit sign anywhere on screen with a live preview: arrows or D-pad to move (Shift for faster), Page Up/Down or RB/LB to resize, Enter or A to save, Backspace or B to cancel. Start it from MOVE DETECTOR / MOVE SIGN on the Options tab or from F10.
 - The Options tab scrolls when its rows don't fit.
 - The detector (display and beeps) keeps working while you have wanted stars; only tickets pause in a chase.

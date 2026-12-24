@@ -244,6 +244,9 @@ return {
     -- ================================================================ spawned radar units and unmarked cars
     -- Share of police cars that are unmarked: the radar detector can't pick them up.
     unmarked_share = 0.15,
+    -- Radar detector bands by agency, from the area code in the officer's model name: county sheriffs
+    -- run K band, city and state police Ka. Codes: lc Leonard County, kc Kelly County, mc (a county).
+    sheriff_codes = { "lc", "kc", "mc" },
     spawn_radar_units = false,
     max_radar_units = 2,
     radar_unit_model = "stanierg2",
