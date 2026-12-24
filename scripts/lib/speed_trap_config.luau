@@ -197,6 +197,9 @@ return {
     -- Show the lookout's search area on the map (a circle of this radius round where you were seen).
     lookout_map_area = true,
     lookout_area_m = 150,
+    -- Wanted stars: witness calls, reckless driving and fleeing a stop give stars. They clear when you
+    -- pull over and take the ticket. Lose the police and the lookout for your car ends.
+    wanted_stars = true,
     -- Every witness call (speeding or reckless) gives this many wanted stars. Chance 1 = always.
     witness_wanted_level = 1,
     witness_wanted_chance = 1.0,
@@ -258,8 +261,6 @@ return {
         line_of_sight = true,      -- ENTITY::HAS_ENTITY_CLEAR_LOS_TO_ENTITY
         siren = true,              -- VEHICLE::SET_VEHICLE_SIREN
         chase = true,              -- TASK::TASK_VEHICLE_CHASE
-        wanted = true,             -- PLAYER::SET_PLAYER_WANTED_LEVEL
-        wanted_now = true,         -- PLAYER::SET_PLAYER_WANTED_LEVEL_NOW (stars show at once)
         preset = true,             -- ENTITY::_OVERRIDE_ENTITY_PRESET (only with spawned radar units)
         stopped_at_lights = true,  -- VEHICLE::IS_VEHICLE_STOPPED_AT_TRAFFIC_LIGHTS (red lights)
         cam_shaking = true,        -- CAMERA::IS_GAMEPLAY_CAM_SHAKING (drunk driving)

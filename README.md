@@ -4,7 +4,7 @@
 
 Speed Trap is a Luau script for the [VISE](https://github.com/letilav0/VISE) script hook on VODKA. It also adds **Traffic Court**, an app on the in-game phone with your licence, tickets, notices, court and settings.
 
-![Version](https://img.shields.io/badge/version-2.4.2-blue) ![Game build](https://img.shields.io/badge/game%20build-1.0.2.1-lightgrey) ![VISE](https://img.shields.io/badge/VISE-0.9.7-lightgrey) ![License](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-2.4.3-blue) ![Game build](https://img.shields.io/badge/game%20build-1.0.2.1-lightgrey) ![VISE](https://img.shields.io/badge/VISE-0.9.7-lightgrey) ![License](https://img.shields.io/badge/license-MIT-green)
 
 > Fan-made mod for single player. Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
 
@@ -34,11 +34,11 @@ Speed Trap is a Luau script for the [VISE](https://github.com/letilav0/VISE) scr
 
 ## Quick start
 
-1. Download `Speed-Trap-v2.4.2.zip` from **[Releases](../../releases)** and extract it.
+1. Download `Speed-Trap-v2.4.3.zip` from **[Releases](../../releases)** and extract it.
 2. Run **`Install.cmd`**.
 3. Start the game and drive. Speed past a police car and see what happens.
 
-`vise.log` in your VODKA folder should show `[SpeedTrap] Speed Trap 2.4.2 loaded`.
+`vise.log` in your VODKA folder should show `[SpeedTrap] Speed Trap 2.4.3 loaded`.
 
 ---
 
@@ -63,6 +63,7 @@ When you're clocked, it's either a **traffic stop** (60% of the time, 70% on fre
 
 - **The stop:** the officer turns on the lights and follows you. Stop within 30 seconds, stay in the car, and they walk up and write the ticket. If you seem drunk, there's a sobriety test first.
 - **Fleeing:** if you get more than 220 m away or don't stop, it's **evading**: a $1,500 fine, 3 points, and your car goes on file.
+- **Wanted stars:** reckless driving gives 1 star and fleeing a stop gives 2. While the police chase you, the game can add more. Pull over and take the ticket and the stars are cleared. Lose the police instead and the stars fade as usual.
 - **Grace period:** after a citation, other police leave you alone for 5 minutes, unless you go 15+ mph faster than what you were cited for, or do something serious.
 
 ### Licence, repeat offenders and warrants
@@ -81,6 +82,7 @@ When you're clocked, it's either a **traffic stop** (60% of the time, 70% on fre
 
 ### Witnesses
 Bystanders you blast past may **call the police**. A witness never fines you; they report you:
+- **1 wanted star.** Lose the police and the lookout for your car ends with it.
 - **A patrol car is sent.** The nearest police car within 400 m comes after you with lights on. It has 90 seconds to catch up before fleeing counts as evading.
 - **Police look out for your car** for 4 minutes. They recognise it from farther away and twice as fast, and pull you over when they do.
 - **The search area shows on your map.**
@@ -167,6 +169,7 @@ The tile is on **page 2** of the phone's home screen. Page 1 holds the 14 stock 
 | Traffic stop chance (rest are mailed bills) | 60% |
 | Ticket from (mph over) | +6 |
 | Witness calls send a patrol car | On |
+| Witnesses and fleeing give wanted stars | On |
 | Parked radar units on freeways | Off |
 | Sign: show only on limit changes or when over | Off |
 | Sign: pulse when red | On |
@@ -215,7 +218,7 @@ or delete `scripts\speed_trap.luau`, `scripts\lib\speed_trap_*.luau` and `script
 
 ## Known limitations
 
-- **Wanted stars:** in testing, the game hasn't applied wanted stars set by scripts. All tests so far were during a story mission, where stars may be blocked. Witness calls send a patrol car whether or not stars work.
+- **Wanted stars** use `PLAYER::VI_RAISE_PLAYER_WANTED_LEVEL`, which VISE doesn't list by name, so Speed Trap calls it by its hash. Speed Trap is paused during missions, so it gives no stars then.
 - **App location:** the app sits on page 2 of the phone, because page 1 holds only two mod apps.
 - **Messages app:** notices use the phone notification, not the Messages app. In VISE 0.9.7, opening a mod chat in Messages stops the stock chats from opening.
 - **Guessed natives:** some game functions are called with guessed arguments. Each is crash-guarded: if the game stops during its first call, that function stays off from the next start, and the log names it. **F10 → Re-enable guessed natives** turns them back on.

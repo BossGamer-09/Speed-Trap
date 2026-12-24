@@ -1,5 +1,5 @@
 --!nonstrict
--- Speed Trap v2.4.2 - traffic law for GTA VI single player.
+-- Speed Trap v2.4.3 - traffic law for GTA VI single player.
 -- Runs on VISE 0.9.7 (Luau) for build 1.0.2.1. Settings: scripts/lib/speed_trap_config.luau and the
 -- "Speed Trap" window in the VISE menu (F10).
 --
@@ -21,7 +21,7 @@
 -- Files: lib/speed_trap_*.luau (config, util, record, zones, violations, hud, witness, canvas,
 -- screen, phone). Uses lib/game_ui.luau for hints when it is installed (optional).
 
-local VERSION = "2.4.2"
+local VERSION = "2.4.3"
 
 local function need(name)
     local ok, m = pcall(require, name)
@@ -67,6 +67,7 @@ local opt = {
     sign_smart = U.load("sign_smart", C.sign_smart == true),
     sign_pulse = U.load("sign_pulse", C.sign_pulse ~= false),
     witness_dispatch = U.load("witness_dispatch", C.witness_dispatch ~= false),
+    wanted = U.load("wanted_stars", C.wanted_stars ~= false),
 }
 local stats = {
     tickets = U.load("tickets", 0),
@@ -408,24 +409,50 @@ local function siren(veh, on)
     end
 end
 
--- Raises the wanted level to `level` stars (never lowers it) and applies it at once.
+-- Wanted stars. PLAYER::VI_RAISE_PLAYER_WANTED_LEVEL (not in VISE's name list, so called by hash) sets
+-- the level exactly, and GET/CLEAR_PLAYER_WANTED_LEVEL take the player's ped. All three tested in free
+-- roam on 2026-12-23: 0 -> 1, 0 -> 2, 2 -> 1, clear -> 0.
+local RAISE_WANTED = "0x88C97E5E37D82C5F"
+local wanted_check = nil   -- { at, why, before }: logs the level a second after it was set
+local st_stars = 0   -- the level Speed Trap last set; 0 when the stars aren't ours
+local function wanted_level()
+    local okw, level = H.get_wanted_level(H.player_ped())
+    return if okw and type(level) == "number" then level else 0
+end
+
+-- Raises the wanted level to `level` stars (never lowers it).
 local function wanted(level, why)
-    if level <= 0 then
+    if level <= 0 or not opt.wanted then
         return
     end
-    local player = N("PLAYER::PLAYER_ID", "->i32")
-    if type(player) ~= "number" then
-        return
-    end
-    local before = N("PLAYER::GET_PLAYER_WANTED_LEVEL", "i32->i32", player)
-    if type(before) == "number" and before >= level then
+    local before = wanted_level()
+    if before >= level then
         log(string.format("wanted (%s): already %d stars", tostring(why), before))
         return
     end
-    guess("wanted", "i32,i32,b->", player, level, false)
-    guess("wanted_now", "i32,b->", player, false)
-    local after = N("PLAYER::GET_PLAYER_WANTED_LEVEL", "i32->i32", player)
-    log(string.format("wanted (%s): asked %d, was %s, now %s", tostring(why), level, tostring(before), tostring(after)))
+    local ok, err = pcall(vise.native.call, RAISE_WANTED, "h,i32->", H.player_ped(), math.min(level, 5))
+    if not ok then
+        log(string.format("wanted (%s): refused: %s", tostring(why), tostring(err)))
+        return
+    end
+    -- The game shows the new level from the next frame on, so it is checked a second later.
+    st_stars = math.min(level, 5)
+    wanted_check = { at = U.clock + 1, why = why, before = before }
+end
+
+-- Clears the stars once you've dealt with the police (pulled over and took the ticket), when Speed
+-- Trap started this wanted level. The game often adds a star on its own while police chase you, so
+-- the whole level is cleared, not only the stars Speed Trap gave.
+local function clear_wanted(why)
+    if st_stars <= 0 then
+        return
+    end
+    local level = wanted_level()
+    if level > 0 then
+        N("PLAYER::CLEAR_PLAYER_WANTED_LEVEL", "h->", H.player_ped())
+        log(string.format("wanted cleared (%s): was %d, now %d", why, level, wanted_level()))
+    end
+    st_stars = 0
 end
 
 -- ------------------------------------------------------------------ outcomes
@@ -712,6 +739,7 @@ local function tick_stop(dt, player, mine, p)
             s.failed_test = V.drunk()
             if s.off.kind == "dui" and not s.failed_test then
                 end_stop("passed sobriety test")
+                clear_wanted("passed sobriety test")
                 U.notify("Police", "You passed the sobriety test. The officer lets you go.", 5)
                 return
             end
@@ -727,6 +755,7 @@ local function tick_stop(dt, player, mine, p)
         if s.t >= C.write_ticket_seconds then
             write_ticket(s)
             end_stop("done")
+            clear_wanted("ticket written")
             cooldown = C.cooldown_seconds
         end
     end
@@ -1297,6 +1326,7 @@ local SETTINGS = {
     { label = "TICKET FROM", key = "ticket_from", store = "ticket_from", min = 1, max = 25, step = 1,
         show = function(v) return string.format("+%d MPH", v) end },
     { label = "WITNESS PATROL CARS", key = "witness_dispatch", store = "witness_dispatch" },
+    { label = "WANTED STARS", key = "wanted", store = "wanted_stars" },
     { label = "PARKED RADAR UNITS", key = "spawn_units", store = "spawn_units" },
     { label = "SIGN: SMART SHOW", key = "sign_smart", store = "sign_smart" },
     { label = "SIGN: PULSE WHEN RED", key = "sign_pulse", store = "sign_pulse" },
@@ -1389,6 +1419,14 @@ vise.on_tick(function(dt)
     dt = math.clamp(type(dt) == "number" and dt or 0.016, 0, 0.25)
     U.clock += dt
     U.pump_notices()
+    if wanted_check and U.clock >= wanted_check.at then
+        local after = wanted_level()
+        log(string.format("wanted (%s): was %d, now %d", tostring(wanted_check.why), wanted_check.before, after))
+        if after == 0 then
+            st_stars = 0
+        end
+        wanted_check = nil
+    end
 
     for _, r in ipairs(requests) do
         local ok, err = pcall(r)
@@ -1452,6 +1490,14 @@ vise.on_tick(function(dt)
         if okw and type(level) == "number" and level > 0 then
             lock, recog, pending = {}, 0, {}
             return
+        end
+        -- Our stars are gone and nobody cleared them: you lost the police, so the lookout ends too.
+        if okw and level == 0 and st_stars > 0 then
+            st_stars = 0
+            lookout = nil
+            remove_search_blip()
+            U.text("Leonida Police", "You lost the police. The lookout for your car has ended.")
+            log("wanted: stars lost, lookout ended")
         end
     end
     my_model = N("ENTITY::GET_ENTITY_MODEL", "h->u64", mine)
@@ -1582,6 +1628,11 @@ if vise.ui and vise.ui.on_menu then
             if wdc then
                 opt.witness_dispatch = wd
                 U.save("witness_dispatch", wd)
+            end
+            local ws, wsc = ui.checkbox("Witnesses and fleeing give wanted stars", opt.wanted)
+            if wsc then
+                opt.wanted = ws
+                U.save("wanted_stars", ws)
             end
             local sp, spc = ui.checkbox("Park radar units on freeway shoulders", opt.spawn_units)
             if spc then

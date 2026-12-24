@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.3
+
+- **Wanted stars work.** GTA VI ignores the old `SET_PLAYER_WANTED_LEVEL` call. Speed Trap now uses `VI_RAISE_PLAYER_WANTED_LEVEL`, and reads and clears stars with the player's ped, not the player ID. Witness calls and reckless driving give 1 star, and fleeing a stop gives 2.
+- **Losing stars:** pull over and take the ticket (or pass the sobriety test) and the stars are cleared. Lose the police and the witness lookout and its map area end too.
+- New setting: **Wanted stars** (Options tab and F10), on by default.
+
 ## 2.4.2
 
 - **Native notifications:** notices now use the game's own phone notification above the minimap, with its sound, in place of the notice card. Long notices no longer need splitting. The card is kept as a fallback.
