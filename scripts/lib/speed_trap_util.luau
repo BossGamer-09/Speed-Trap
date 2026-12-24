@@ -413,6 +413,7 @@ end
 -- Leonida Exchange and RydeME use. Text up to 255 bytes, so long notices need no splitting.
 local NOTIFY, CHIME = "VISE::_PHONE_NOTIFY", "VISE::_PHONE_PLAY_SOUND"
 local native_ok = nil   -- nil: not checked yet
+local native_logged = false
 local function has_native()
     if native_ok == nil then
         local ok, hash = pcall(vise.native.resolve, NOTIFY)
@@ -441,7 +442,12 @@ local function show_native(title, body, seconds)
     local ok, id = pcall(vise.native.call, NOTIFY, "u32,buf,buf,buf,u32,u64,u32->u32",
         vise.joaat("speed_trap"), cstr("Traffic Court"), cstr(title), cstr(body), 0, picture,
         math.floor(seconds * 1000))
-    if not ok or type(id) ~= "number" or id <= 0 then
+    local accepted = ok and type(id) == "number" and id > 0
+    if not native_logged then
+        native_logged = true
+        vise.log(TAG .. "first phone notification " .. (if accepted then "accepted" else "refused, using the card: " .. tostring(id)))
+    end
+    if not accepted then
         return false
     end
     pcall(vise.native.call, CHIME, "u32->b", 0x175D347A)
