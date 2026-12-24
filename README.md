@@ -8,6 +8,10 @@ Speed Trap is a Luau script for the [VISE](https://github.com/letilav0/VISE) scr
 
 > Fan-made mod for single player. Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
 
+| Speed-limit sign on the minimap | A witness calls you in |
+|:---:|:---:|
+| <img src="docs/images/speed-limit-sign.png" alt="US-style speed limit 45 sign next to the minimap" width="400"> | <img src="docs/images/witness-notice.png" alt="Leonida Police notice card: a witness reported a speeding car" width="400"> |
+
 ---
 
 ## Contents
@@ -94,7 +98,10 @@ Bystanders you blast past may **call the police**. A witness never fines you; th
 
 ## The Traffic Court app
 
+<img src="docs/images/app-icon.png" alt="Traffic Court app icon" width="64" align="left">
+
 The tile is on **page 2** of the phone's home screen. Page 1 holds the 14 stock apps and two mod apps. Move the selection **down past the last row** to reach page 2.
+<br clear="left">
 
 | Tab | What's on it |
 |---|---|
