@@ -97,9 +97,13 @@ end
 -- Every frame: draws the sign if one was asked for in the last half second.
 -- smart: only for a few seconds after the limit changes, and while you're over it.
 -- pulse: a red sign gently grows and shrinks.
-function M.draw(x, y, size, smart, pulse)
+-- preview: draw a sample sign even when you're not driving (for moving it on screen).
+function M.draw(x, y, size, smart, pulse, preview)
     local w = sign.want
-    if not w or sign.broken or U.clock - sign.seen_at > 0.5 then
+    if preview then
+        w = { number = if U.metric() then 70 else 45, state = "ok", zone = nil, round = U.metric() }
+        smart, pulse = false, false
+    elseif not w or sign.broken or U.clock - sign.seen_at > 0.5 then
         return
     end
     if smart and w.state == "ok" and U.clock - (sign.changed_at or -99) > (C.sign_show_seconds or 6) then

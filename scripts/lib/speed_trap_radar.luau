@@ -190,8 +190,10 @@ local function put(p, px, py, cx, cy, unit)
 end
 
 -- Every frame. (x, y): centre of the unit on screen (0..1); size: its height as a share of the screen.
-function M.draw(x, y, size)
-    if broken or U.clock - seen_at > 0.6 then
+-- preview: draw it with a sample alert even when you're not driving (for moving it on screen).
+local SAMPLE = { dir = "up", strength = 0.7, band = BANDS[1] }
+function M.draw(x, y, size, preview)
+    if broken or (not preview and U.clock - seen_at > 0.6) then
         return
     end
     if U.clock - aspect_at > 5 then
@@ -202,7 +204,7 @@ function M.draw(x, y, size)
         end
     end
     local unit = size / BH
-    local a = if alert and U.clock - alert.seen_at < 0.6 then alert else nil
+    local a = if preview then SAMPLE elseif alert and U.clock - alert.seen_at < 0.6 then alert else nil
     put(picture("body", BW, BH, body), 0, 0, x, y, unit)
 
     -- Your speed.

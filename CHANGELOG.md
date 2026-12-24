@@ -8,7 +8,9 @@
   - the band (K or Ka) and frequency; each patrol car keeps its own band
   - a 10-bar signal meter, green to red, that fills as you get closer
 
-  Move it, resize it or turn it off in F10; turn it on or off from the Options tab. With the display on, the "police radar ahead" banner no longer shows.
+  Turn it on or off from the Options tab or F10. With the display on, the "police radar ahead" banner no longer shows.
+- **Move mode.** Place the detector display or the speed-limit sign anywhere on screen with a live preview: arrows or D-pad to move (Shift for faster), Page Up/Down or RB/LB to resize, Enter or A to save, Backspace or B to cancel. Start it from MOVE DETECTOR / MOVE SIGN on the Options tab or from F10.
+- The Options tab scrolls when its rows don't fit.
 
 ## 2.5.0
 

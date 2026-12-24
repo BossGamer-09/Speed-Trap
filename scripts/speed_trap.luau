@@ -1365,6 +1365,7 @@ end
 
 -- Settings the phone app's SETTINGS tab can change (the F10 window changes the same values).
 -- key: field in opt; store: storage key; bool, or a number from min to max in steps.
+local start_move   -- move mode, defined further down
 local SETTINGS = {
     { label = "SPEED TRAP", key = "enabled", store = "enabled" },
     { label = "STOP CHANCE", key = "stop_chance", store = "stop_chance", min = 0, max = 1, step = 0.05,
@@ -1382,15 +1383,15 @@ local SETTINGS = {
         show = function(v) return if v == 1 then "MPH" elseif v == 2 then "KM/H" else "GAME" end },
     { label = "SIGN: SMART SHOW", key = "sign_smart", store = "sign_smart" },
     { label = "SIGN: PULSE WHEN RED", key = "sign_pulse", store = "sign_pulse" },
-    { label = "SIGN SIZE", key = "sign_size", store = "sign2_size", min = 0.04, max = 0.14, step = 0.01,
-        show = function(v) return string.format("%d%%", floor(v / C.sign_size * 100 + 0.5)) end },
+    { label = "MOVE SIGN", action = "sign" },
+    { label = "MOVE DETECTOR", action = "detector" },
 }
 local function settings_rows()
     local rows = {}
     for i, st in ipairs(SETTINGS) do
         local v = opt[st.key]
-        local text = if st.step then st.show(v) else (if v then "ON" else "OFF")
-        rows[i] = { label = st.label, text = text, number = st.step ~= nil, on = v == true }
+        local text = if st.action then "MOVE" elseif st.step then st.show(v) else (if v then "ON" else "OFF")
+        rows[i] = { label = st.label, text = text, number = st.step ~= nil, on = v == true, action = st.action ~= nil }
     end
     return rows
 end
@@ -1398,6 +1399,10 @@ end
 local function settings_change(i, dir)
     local st = SETTINGS[i]
     if not st then
+        return
+    end
+    if st.action then
+        start_move(st.action)
         return
     end
     if st.step then
@@ -1463,6 +1468,75 @@ if PhoneApp then
     phone_app.provider = provider
 end
 
+-- ------------------------------------------------------------------ move mode
+-- Place the detector display or the speed-limit sign anywhere on screen: arrows / D-pad move it
+-- (Shift for faster), Page Up / Page Down or RB / LB resize it, Enter / A saves, Backspace / B cancels.
+local MOVABLE = {
+    detector = { x = "detector_x", y = "detector_y", size = "detector_size", min = 0.04, max = 0.25, name = "detector display" },
+    sign = { x = "sign_x", y = "sign_y", size = "sign_size", min = 0.03, max = 0.25, name = "speed-limit sign",
+        store = { x = "sign2_x", y = "sign2_y", size = "sign2_size" } },
+}
+local move = nil   -- { what, x, y, size, guard_until, hint_at }
+function start_move(what)
+    local m = MOVABLE[what]
+    if not m then
+        return
+    end
+    move = { what = what, x = opt[m.x], y = opt[m.y], size = opt[m.size], guard_until = U.clock + 0.4, hint_at = -99 }
+    log("move mode: " .. m.name)
+end
+local function input_held(key, pad)
+    local i = vise.input
+    if type(i) ~= "table" then
+        return false
+    end
+    return (type(i.is_down) == "function" and i.is_down(key) == true)
+        or (pad ~= nil and type(i.pad_is_down) == "function" and i.pad_is_down(pad) == true)
+end
+local function input_hit(key, pad)
+    local i = vise.input
+    if type(i) ~= "table" then
+        return false
+    end
+    return (type(i.just_pressed) == "function" and i.just_pressed(key) == true)
+        or (pad ~= nil and type(i.pad_just_pressed) == "function" and i.pad_just_pressed(pad) == true)
+end
+local function tick_move(dt)
+    local m = MOVABLE[move.what]
+    if PhoneApp and PhoneApp.block_controls then
+        pcall(PhoneApp.block_controls)
+    end
+    if U.clock >= move.hint_at then
+        move.hint_at = U.clock + 4
+        U.banner("Arrows / D-pad: move   Shift: faster   PgUp / PgDn or RB / LB: size   Enter / A: save   Backspace / B: cancel", 4.2)
+    end
+    local step = (if input_held("SHIFT") then 0.5 else 0.15) * dt
+    if input_held("LEFT", "DPAD_LEFT") then move.x -= step end
+    if input_held("RIGHT", "DPAD_RIGHT") then move.x += step end
+    if input_held("UP", "DPAD_UP") then move.y -= step end
+    if input_held("DOWN", "DPAD_DOWN") then move.y += step end
+    if input_held("PAGEUP", "RB") or input_held("EQUALS") then move.size *= 1 + 0.6 * dt end
+    if input_held("PAGEDOWN", "LB") or input_held("MINUS") then move.size /= 1 + 0.6 * dt end
+    move.x, move.y = math.clamp(move.x, 0, 1), math.clamp(move.y, 0, 1)
+    move.size = math.clamp(move.size, m.min, m.max)
+    if U.clock < move.guard_until then
+        return
+    end
+    if input_hit("ENTER", "A") then
+        local st = m.store or m
+        opt[m.x], opt[m.y], opt[m.size] = move.x, move.y, move.size
+        U.save(st.x, move.x)
+        U.save(st.y, move.y)
+        U.save(st.size, move.size)
+        U.banner("Saved the " .. m.name .. " position.", 2)
+        log(string.format("move mode: saved %s at %.3f, %.3f, size %.3f", m.name, move.x, move.y, move.size))
+        move = nil
+    elseif input_hit("BACKSPACE", "B") then
+        U.banner("Move cancelled.", 2)
+        move = nil
+    end
+end
+
 vise.on_tick(function(dt)
     local okn, ready = pcall(vise.native.available)
     if not okn or ready ~= true then
@@ -1505,15 +1579,26 @@ vise.on_tick(function(dt)
         end
         return
     end
+    if move then
+        local okm, errm = pcall(tick_move, dt)
+        if not okm then
+            log("move mode error: " .. tostring(errm))
+            move = nil
+        end
+    end
     -- Last frame's sign (check() below sets it); hidden when check() stops asking for it.
     local okd, errd = true, nil
-    if opt.sign_on then
+    if move and move.what == "sign" then
+        okd, errd = pcall(HUD.draw, move.x, move.y, move.size, false, false, true)
+    elseif opt.sign_on then
         okd, errd = pcall(HUD.draw, opt.sign_x, opt.sign_y, opt.sign_size, opt.sign_smart, opt.sign_pulse)
     end
     if not okd then
         log("sign error: " .. tostring(errd))
     end
-    if Radar and opt.detector_display then
+    if Radar and move and move.what == "detector" then
+        pcall(Radar.draw, move.x, move.y, move.size, true)
+    elseif Radar and opt.detector_display then
         local okr, errr = pcall(Radar.draw, opt.detector_x, opt.detector_y, opt.detector_size)
         if not okr then
             log("detector display error: " .. tostring(errr))
@@ -1683,6 +1768,12 @@ if vise.ui and vise.ui.on_menu then
             if nmc then
                 opt.notices = nm
                 U.save("notice_mode", nm)
+            end
+            if ui.button("Move the detector display (close this menu, then use the arrow keys)") then
+                table.insert(requests, function() start_move("detector") end)
+            end
+            if ui.button("Move the speed-limit sign (close this menu, then use the arrow keys)") then
+                table.insert(requests, function() start_move("sign") end)
             end
             local dd, ddc = ui.checkbox("Radar detector display", opt.detector_display)
             if ddc then

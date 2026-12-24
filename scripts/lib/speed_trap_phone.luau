@@ -53,6 +53,12 @@ local function disable(list, flag)
     end
 end
 
+-- Used by the main script's move mode: keeps the arrow keys and D-pad from working the phone or camera.
+function M.block_controls()
+    disable(PHONE_CONTROLS, false)
+    disable(CAMERA_LOOK, true)
+end
+
 local function phone_api()
     local g = vise.gameui
     return if type(g) == "table" then g.phone else nil
@@ -256,7 +262,12 @@ function M:select()
         end
     elseif t == "OPTIONS" and P.settings then
         local r = P.settings()[self.row]
-        if r and r.number then
+        if r and r.action then
+            -- Moving something on screen: close the app so it can be seen.
+            P.setting_change(self.row, 0)
+            self:finish("move mode")
+            return
+        elseif r and r.number then
             self.editing = true
         elseif r then
             P.setting_change(self.row, 0)
@@ -635,15 +646,24 @@ end
 function M:options()
     local c, P = self.canvas, self.P
     local rows = if P.settings then P.settings() else {}
+    -- 12 rows fit above the message box; the list scrolls to keep the selected row in view.
+    local SHOW = 12
+    local first = math.clamp(self.row - SHOW + 1, 1, math.max(1, #rows - SHOW + 1))
     local y = 196
-    for i, r in ipairs(rows) do
+    for i = first, math.min(#rows, first + SHOW - 1) do
+        local r = rows[i]
         local sel = i == self.row
         local text = if sel and self.editing then "< " .. r.text .. " >" else r.text
-        local color = if sel and self.editing then COL.amber elseif r.number then COL.white elseif r.on then COL.green else COL.red
+        local color = if sel and self.editing then COL.amber elseif r.action then COL.amber elseif r.number then COL.white elseif r.on then COL.green else COL.red
         self:item(y, r.label, text, sel, color)
-        y += 56   -- 12 rows fit above the footer
+        y += 56
     end
-    c:text(MARGIN, y + 2, "A: CHANGE. SAME AS THE F10 MENU.", 2, COL.dim)
+    if first > 1 then
+        c:right(512 - MARGIN, 166, "^ MORE", 2, COL.dim)
+    end
+    if first + SHOW - 1 < #rows then
+        c:right(512 - MARGIN, y - 6, "v MORE", 2, COL.dim)
+    end
 end
 
 function M:paint()

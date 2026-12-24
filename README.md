@@ -94,7 +94,21 @@ After a call comes in, there are no other witness calls for 3 minutes, and none 
 
   <img src="docs/images/sign-45.png" alt="Speed limit 45, under the limit" width="80"> <img src="docs/images/sign-45-orange.png" alt="Speed limit 45, over the limit" width="80"> <img src="docs/images/sign-45-red.png" alt="Speed limit 45, ticket likely" width="80"> <img src="docs/images/sign-work.png" alt="Work zone 25" width="80"> <img src="docs/images/sign-school.png" alt="School zone 20" width="80"> <img src="docs/images/sign-metric-70.png" alt="Metric round sign, 70" width="80">
 
-- **Radar detector** ($600) beeps near police radar, and shows the **BG-RADAR** dash display at the top of the screen. It has your speed in a box that turns red on an alert, an arrow pointing to the radar (front, rear, left or right), the band (K or Ka) and frequency, and a 10-bar signal meter that fills as you get closer. A strong signal flashes the arrow. It is illegal: if an officer finds it at a stop, you're fined $400 and may lose it.
+- **Radar detector** ($600) beeps near police radar, and shows the **BG-RADAR** dash display at the top of the screen. It has your speed in a box that turns red on an alert, an arrow pointing to the radar (front, rear, left or right), the band (K or Ka) and frequency, and a 10-bar signal meter that fills as you get closer. A strong signal flashes the arrow.
+
+### Moving the display and the sign
+
+Pick **MOVE DETECTOR** or **MOVE SIGN** on the app's Options tab, or the matching button in F10. The phone closes and a preview shows where it is now:
+
+| Key / pad | Does |
+|---|---|
+| Arrow keys / D-pad | Move it |
+| Shift (held) | Move faster |
+| Page Up / Page Down, or RB / LB | Bigger / smaller |
+| Enter / A | Save |
+| Backspace / B | Cancel |
+
+The position is saved and kept between sessions. It is illegal: if an officer finds it at a stop, you're fined $400 and may lose it.
 - **Unmarked police cars:** about 15% of them, and the detector can't pick them up.
 - **Parked radar units** on freeway shoulders (optional).
 - **Court:** contest a ticket within 7 game days. You pay a $150 fee either way. Win and the fine is refunded and the points removed. Lose and you pay $250 in costs on top. Your chances depend on the offence and your record.
@@ -174,7 +188,8 @@ The tile is on **page 2** of the phone's home screen. Page 1 holds the 14 stock 
 | Witnesses and fleeing give wanted stars | On |
 | Notices on screen: All, Quiet (no tolls or insurance) or Police | All |
 | Speed-limit sign on/off | On |
-| Radar detector display (position and size in F10) | On |
+| Radar detector display | On |
+| Move sign / Move detector | Puts it anywhere on screen (see below) |
 | Units: game setting, mph (US sign) or km/h (round sign) | Game setting |
 | Parked radar units on freeways | Off |
 | Sign: show only on limit changes or when over | Off |
