@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.6.1
 
 - **Reset options** on the Options tab and in F10 (press twice within 3 seconds to confirm):
   - **Reset licence:** clears points, suspension, unpaid tickets, warrant, cars on file and owed evasion fines. Keeps your ticket history.
