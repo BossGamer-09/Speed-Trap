@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Longer detector range:** 350 m in town and 550 m on freeways (was about 120 m and 210 m). New patrol cars are swept for once a second; a car the detector has picked up is followed until it's out of reach, so the alert fades as you pull away instead of cutting off. The meter eases down rather than dropping.
+- Instant-on officers who fire at you keep transmitting for 6–10 seconds while they track you; their bursts at other traffic can be heard anywhere in range.
+- **Performance:** about 40% less time per frame in normal play (0.21 ms to 0.13 ms on average). Game time is saved every 2 minutes instead of every 20 seconds (each save writes the data file), the on-foot path no longer makes new tables every frame, the detector and sign reuse their picture names, and detector pictures are built ahead of time, one per frame.
 - **Radar variety.** Each patrol car rolls its speed gear by agency: no radar, constant-on radar, instant-on radar (silent until it fires a short burst) or laser (invisible to the detector). Shares are in radar_setups; freeways get more laser.
 - The detector works during story missions (tickets still pause), but only while you drive: it hides in cutscenes and in passenger seats.
 - Cutscenes are caught more reliably: the cutscene flag, a scripted camera in place of the gameplay camera, or a faded-out screen all hide the detector and the speed sign.

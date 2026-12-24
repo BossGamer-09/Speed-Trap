@@ -44,9 +44,10 @@ return {
     freeway_laser_share = 0.15,
     -- Instant-on cars fire at other traffic now and then: the chance per second, within this many
     -- times the radar range, and how long a burst lasts (seconds). They always fire when they clock you.
-    instant_burst_chance_per_second = 0.12,
-    instant_burst_reach = 1.6,
+    instant_burst_chance_per_second = 0.08,
     instant_burst_seconds = { 1.2, 2.5 },
+    -- An officer who fires at you holds the trigger while tracking you, for this long (seconds).
+    instant_track_seconds = { 6, 10 },
 
     -- ================================================================ radar
     radar_range_m = 55,
@@ -252,6 +253,11 @@ return {
     sound_volume = 0.7,
     detector_price = 600,
     detector_range_multiplier = 2.2,
+    -- How far the detector hears radar (metres): constant-on Ka carries a long way. The larger of this
+    -- and radar range x detector_range_multiplier is used. New cars are swept for once a second; a car
+    -- it has picked up is followed until it's out of reach, so the alert fades instead of cutting off.
+    detector_reach_m = 350,
+    freeway_detector_reach_m = 550,
     detector_volume = 0.6,
     detector_display = true,     -- the dash display (speed, arrow to the radar, band, signal bars)
     detector_x = 0.5,            -- centre of the display, 0..1 across the screen

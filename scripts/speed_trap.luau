@@ -399,10 +399,11 @@ local function on_air(cop, range, firing_at_you)
     if (burst_until[cop.veh] or 0) > U.clock then
         return true
     end
-    local fire = firing_at_you or (cop.d <= range * (C.instant_burst_reach or 1.6)
-        and random() < (C.instant_burst_chance_per_second or 0.12) * SCAN_STEP)
+    -- Officers fire at traffic around them now and then (heard wherever you are in reach), and hold
+    -- the trigger longer while tracking you.
+    local fire = firing_at_you or random() < (C.instant_burst_chance_per_second or 0.08) * SCAN_STEP
     if fire then
-        local b = C.instant_burst_seconds or { 1.2, 2.5 }
+        local b = if firing_at_you then (C.instant_track_seconds or { 6, 10 }) else (C.instant_burst_seconds or { 1.2, 2.5 })
         burst_until[cop.veh] = U.clock + b[1] + random() * (b[2] - b[1])
         return true
     end
@@ -412,8 +413,14 @@ end
 -- Police cars within `range` of p: { veh, driver?, at, d, radar }.
 -- Found through people: every ped near you is checked once in a while for being a cop, and a cop
 -- in a driver's seat is a police car. (GET_CLOSEST_VEHICLE with wide searches crashed the game.)
-local function police_near(p, range, mine)
+-- Patrol cars the detector has picked up: followed by their own position until out of reach.
+local tracked = {}       -- vehicle -> driver
+local sweep_at = 0.0
+-- Police cars near p, nearest first. near: the radius scanned every call. far (optional): the
+-- detector's reach, swept for new cars once a second; cars found are then tracked cheaply.
+local function police_near(p, range, mine, far)
     local found, list = {}, {}
+    local limit = math.max(range, far or 0)
     local function add(v, driver)
         if not valid(v) or found[v] or v == mine then
             return
@@ -421,12 +428,20 @@ local function police_near(p, range, mine)
         found[v] = true
         local vp = pos(v)
         local d = vp and dist(vp, p)
-        if d and d <= range then
+        if far and tracked[v] and (not d or d > limit * 1.1) then
+            tracked[v] = nil
+        end
+        if d and d <= limit then
             local mode = radar_mode(v, driver)
             table.insert(list, { veh = v, driver = driver, at = vp, d = d, radar = mode ~= "off", mode = mode, unmarked = unmarked(v) })
         end
     end
-    for _, ped in ipairs(U.peds_near(p, range, 64)) do
+    local radius, cap = range, 64
+    if far and far > range and U.clock >= sweep_at then
+        sweep_at = U.clock + 1.0
+        radius, cap = far, 120
+    end
+    for _, ped in ipairs(U.peds_near(p, radius, cap)) do
         local s = seen[ped]
         if s == nil or U.clock - s.at > 4 then
             s = { at = U.clock, cop = is_cop(ped) }
@@ -436,6 +451,18 @@ local function police_near(p, range, mine)
             local v = U.driven_by(ped)
             if v then
                 add(v, ped)
+                if far and v ~= mine then
+                    tracked[v] = ped
+                end
+            end
+        end
+    end
+    if far then
+        for v, driver in pairs(tracked) do
+            if valid(v) and valid(driver) and U.driven_by(driver) == v then
+                add(v, driver)
+            else
+                tracked[v] = nil
             end
         end
     end
@@ -1127,6 +1154,14 @@ local function lookout_active()
     return lookout
 end
 
+-- The detector's reach for this road, or nil when it's off.
+local function detector_reach(range, freeway)
+    if not HUD.detector_on() then
+        return nil
+    end
+    return math.max(range * C.detector_range_multiplier, (if freeway then C.freeway_detector_reach_m else C.detector_reach_m) or 0)
+end
+
 -- During a chase: only the radar detector (beeps and display), no tickets or witnesses.
 local function chase_scan(p, mine)
     if U.clock < scan_at then
@@ -1135,18 +1170,18 @@ local function chase_scan(p, mine)
     scan_at = U.clock + SCAN_STEP
     local mph = U.speed(mine) * U.MPS_TO_MPH
     local range = if road.class == "freeway" then C.freeway_radar_range_m else C.radar_range_m
-    local reach = if HUD.detector_on() then range * C.detector_range_multiplier else range
+    local reach = detector_reach(range, road.class == "freeway")
     local nearest_radar, nearest_cop = nil, nil
-    for _, cop in ipairs(police_near(p, reach, mine)) do
+    for _, cop in ipairs(police_near(p, range, mine, reach)) do
         if on_air(cop, range, false) then
             nearest_radar, nearest_cop = cop.d, cop
             break
         end
     end
-    if Radar and HUD.detector_on() then
+    if Radar and reach then
         Radar.update(nearest_cop, range, reach, mine, p, mph)
     end
-    HUD.detector_tick(nearest_radar, range, p, opt.detector_display and Radar ~= nil, Radar and Radar.alert_sound())
+    HUD.detector_tick(nearest_radar, range, p, opt.detector_display and Radar ~= nil, Radar and Radar.alert_sound(), reach)
 end
 
 local function check(dt, player, mine, p)
@@ -1211,8 +1246,8 @@ local function check(dt, player, mine, p)
 
     local freeway = road.class == "freeway"
     local range = if freeway then C.freeway_radar_range_m else C.radar_range_m
-    local reach = if HUD.detector_on() then range * C.detector_range_multiplier else range
-    local cops = police_near(p, reach, mine)
+    local reach = detector_reach(range, freeway)
+    local cops = police_near(p, range, mine, reach)
     local nearest_radar, nearest_cop = nil, nil
     local witness, radar_witness = nil, nil
     local live = {}
@@ -1234,10 +1269,10 @@ local function check(dt, player, mine, p)
         end
     end
     lock = live
-    if Radar and HUD.detector_on() then
-        Radar.update(nearest_cop, range, range * C.detector_range_multiplier, mine, p, mph)
+    if Radar and reach then
+        Radar.update(nearest_cop, range, reach, mine, p, mph)
     end
-    HUD.detector_tick(nearest_radar, range, p, opt.detector_display and Radar ~= nil, Radar and Radar.alert_sound())
+    HUD.detector_tick(nearest_radar, range, p, opt.detector_display and Radar ~= nil, Radar and Radar.alert_sound(), reach)
 
     -- 1. Recognised: a witness lookout, suspended licence, warrant, or a car on file.
     local look = lookout_active()
@@ -1619,6 +1654,17 @@ local function tick_move(dt)
     end
 end
 
+-- Drops any radar lock, recognition and pending offences without making new tables every frame.
+local function forget_scan()
+    if next(lock) then
+        table.clear(lock)
+    end
+    if next(pending) then
+        table.clear(pending)
+    end
+    recog = 0
+end
+
 vise.on_tick(function(dt)
     local okn, ready = pcall(vise.native.available)
     if not okn or ready ~= true then
@@ -1644,7 +1690,6 @@ vise.on_tick(function(dt)
         end
     end
     table.clear(requests)
-
     U.prime()
     if phone_app then
         phone_app.provider.ticket_from = ticket_threshold()
@@ -1654,7 +1699,6 @@ vise.on_tick(function(dt)
             log("phone app error: " .. tostring(err))
         end
     end
-
     if not opt.enabled then
         if stop then
             end_stop("turned off")
@@ -1710,14 +1754,14 @@ vise.on_tick(function(dt)
     end
     if not mine or U.cutscene_playing() then
         -- On foot, in a passenger seat or in a cutscene: nothing on screen, nothing checked.
-        lock, recog, pending = {}, 0, {}
+        forget_scan()
         V.reset()
         HUD.reset_sign()
         return
     end
     if U.mission_active() then
         -- No tickets during missions, but the detector keeps working.
-        lock, recog, pending = {}, 0, {}
+        forget_scan()
         V.reset()
         HUD.reset_sign()
         update_road(p)
@@ -1727,7 +1771,7 @@ vise.on_tick(function(dt)
     if H.get_wanted_level then
         local okw, level = H.get_wanted_level(player)
         if okw and type(level) == "number" and level > 0 then
-            lock, recog, pending = {}, 0, {}
+            forget_scan()
             -- No tickets in a chase, but the detector keeps working.
             my_model = N("ENTITY::GET_ENTITY_MODEL", "h->u64", mine)
             update_road(p)

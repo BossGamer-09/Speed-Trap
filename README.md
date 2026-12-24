@@ -101,7 +101,7 @@ After a call comes in, there are no other witness calls for 3 minutes, and none 
 
 ### BG-RADAR detector
 
-Buy the radar detector ($600) on the app's Shop tab. While it's on and you're driving, the **BG-RADAR** dash unit shows on screen and alerts you to police radar before it can clock you. It picks radar up from further away than the radar's own range.
+Buy the radar detector ($600) on the app's Shop tab. While it's on and you're driving, the **BG-RADAR** dash unit shows on screen and alerts you to police radar before it can clock you. It hears constant-on radar from up to 350 m in town and 550 m on freeways, and follows a car it has picked up so the alert fades as you pull away.
 
 <p align="center">
   <img src="docs/images/radar-ready.png" alt="BG-RADAR idle: speed 38 MPH, READY" width="480"><br>

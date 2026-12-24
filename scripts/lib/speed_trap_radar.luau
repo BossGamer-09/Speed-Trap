@@ -192,7 +192,11 @@ function M.update(cop, range, reach, me, p, mph)
     end
     local near = range * 0.35
     local strength = math.clamp(1 - (cop.d - near) / math.max(1, reach - near), 0.05, 1)
-    alert = { dir = dir, strength = strength, band = band_for(cop), seen_at = U.clock }
+    -- Strength rises at once but falls gently (at most 0.1 per update), so it fades as you pull away.
+    if alert and alert.veh == cop.veh and strength < alert.strength then
+        strength = math.max(strength, alert.strength - 0.1)
+    end
+    alert = { dir = dir, strength = strength, band = band_for(cop), seen_at = U.clock, veh = cop.veh }
 end
 
 -- The alert sound for the current signal: speed_trap/alert_<k|ka>_<1..3>.wav (1 weak .. 3 strong).
@@ -222,11 +226,61 @@ local function put(p, px, py, cx, cy, unit)
     end
 end
 
+-- Picture names, made once so drawing each frame doesn't build new strings.
+local DIGIT, DIGIT_NAME, LED_NAME = {}, {}, {}
+for i = 0, 9 do
+    DIGIT[i], DIGIT_NAME[i] = tostring(i), "d" .. i
+end
+for i = 0, 10 do
+    LED_NAME[i] = "led" .. i
+end
+local ARROW_NAME = { up = "arrow_up", down = "arrow_down", left = "arrow_left", right = "arrow_right" }
+local BAND_NAME, FREQ_NAME = {}, {}
+for _, b in ipairs(BANDS) do
+    BAND_NAME[b.band], FREQ_NAME[b.freq] = "band_" .. b.band, "freq_" .. b.freq
+end
+
 -- Every frame. (x, y): centre of the unit on screen (0..1); size: its height as a share of the screen.
 -- preview: draw it with a sample alert even when you're not driving (for moving it on screen).
 local SAMPLE = { dir = "up", strength = 0.7, band = BANDS[1] }
+-- Pictures built ahead of time, one per frame, so the first alert doesn't build them all at once.
+local warm_list = nil
+local function warm_one()
+    if not warm_list then
+        warm_list = {
+            function() return pictures.body or picture("body", BW, BH, body) end,
+            function() return pictures.box_dim or picture("box_dim", 96, 88, speed_box(DIM)) end,
+            function() return pictures.box_red or picture("box_red", 96, 88, speed_box(RED)) end,
+            function() return pictures.ready or picture("ready", Canvas.text_width("READY", 4), 28, label("READY", 4, DIM)) end,
+        }
+        for i = 0, 9 do
+            table.insert(warm_list, function() return pictures[DIGIT_NAME[i]] or picture(DIGIT_NAME[i], 25, 35, digit(DIGIT[i])) end)
+        end
+        for i = 0, 10 do
+            table.insert(warm_list, function() return pictures[LED_NAME[i]] or picture(LED_NAME[i], 176, 12, bars(i)) end)
+        end
+        for dir, an in pairs(ARROW_NAME) do
+            table.insert(warm_list, function()
+                if pictures[an] then return pictures[an] end
+                local w, h, paint = arrow(dir)
+                return picture(an, w, h, paint)
+            end)
+        end
+    end
+    local f = table.remove(warm_list)
+    if f then
+        f()
+    end
+end
+
 function M.draw(x, y, size, preview)
-    if broken or (not preview and U.clock - seen_at > 0.6) then
+    if broken then
+        return
+    end
+    if seen_at > -99 and (warm_list == nil or #warm_list > 0) then   -- only once the detector is in use
+        warm_one()
+    end
+    if not preview and U.clock - seen_at > 0.6 then
         return
     end
     if U.clock - aspect_at > 5 then
@@ -238,38 +292,49 @@ function M.draw(x, y, size, preview)
     end
     local unit = size / BH
     local a = if preview then SAMPLE elseif alert and U.clock - alert.seen_at < 0.6 then alert else nil
-    put(picture("body", BW, BH, body), 0, 0, x, y, unit)
+    put(pictures.body or picture("body", BW, BH, body), 0, 0, x, y, unit)
 
     -- Your speed.
     local metric = U.metric()
     local n = math.clamp(math.floor((if metric then speed_mph * 1.609344 else speed_mph) + 0.5), 0, 999)
     local box = if a then "box_red" else "box_dim"
-    put(picture(box, 96, 88, speed_box(if a then RED else DIM)), 44, 30, x, y, unit)
-    local s = tostring(n)
+    put(pictures[box] or picture(box, 96, 88, speed_box(if a then RED else DIM)), 44, 30, x, y, unit)
+    local count = if n >= 100 then 3 elseif n >= 10 then 2 else 1
     local dw = 30                                   -- one digit at scale 5, with its gap
-    local left = 44 + (96 - (#s * dw - 5)) / 2
-    for i = 1, #s do
-        local d = string.sub(s, i, i)
-        put(picture("d" .. d, 25, 35, digit(d)), left + (i - 1) * dw, 40, x, y, unit)
+    local left = 44 + (96 - (count * dw - 5)) / 2
+    for i = 1, count do
+        local d = math.floor(n / 10 ^ (count - i)) % 10
+        local pd = pictures[DIGIT_NAME[d]] or picture(DIGIT_NAME[d], 25, 35, digit(DIGIT[d]))
+        put(pd, left + (i - 1) * dw, 40, x, y, unit)
     end
     local u = if metric then "KMH" else "MPH"
-    put(picture("u" .. u, Canvas.text_width(u, 2), 14, label(u, 2, WHITE)), 44 + (96 - Canvas.text_width(u, 2)) / 2, 96, x, y, unit)
+    local un = if metric then "uKMH" else "uMPH"
+    local uw = Canvas.text_width(u, 2)
+    put(pictures[un] or picture(un, uw, 14, label(u, 2, WHITE)), 44 + (96 - uw) / 2, 96, x, y, unit)
 
     if not a then
-        put(picture("ready", Canvas.text_width("READY", 4), 28, label("READY", 4, DIM)), 250, 60, x, y, unit)
-        put(picture("led0", 176, 12, bars(0)), 250, 106, x, y, unit)
+        put(pictures.ready or picture("ready", Canvas.text_width("READY", 4), 28, label("READY", 4, DIM)), 250, 60, x, y, unit)
+        put(pictures[LED_NAME[0]] or picture(LED_NAME[0], 176, 12, bars(0)), 250, 106, x, y, unit)
         return
     end
     -- Strong signals flash the arrow.
     local show_arrow = a.strength < 0.8 or (U.clock * 4) % 1 < 0.6
     if show_arrow then
-        local w, h, paint = arrow(a.dir)
-        put(picture("arrow_" .. a.dir, w, h, paint), 158 + (72 - w) / 2, 30 + (88 - h) / 2, x, y, unit)
+        local an = ARROW_NAME[a.dir]
+        local pa = pictures[an]
+        if not pa then
+            local w, h, paint = arrow(a.dir)
+            pa = picture(an, w, h, paint)
+        end
+        if pa then
+            put(pa, 158 + (72 - pa.w) / 2, 30 + (88 - pa.h) / 2, x, y, unit)
+        end
     end
-    put(picture("band_" .. a.band.band, Canvas.text_width(a.band.band, 5), 35, label(a.band.band, 5, RED)), 250, 30, x, y, unit)
-    put(picture("freq_" .. a.band.freq, Canvas.text_width(a.band.freq, 3), 21, label(a.band.freq, 3, AMBER)), 250, 76, x, y, unit)
+    local bn, fn = BAND_NAME[a.band.band], FREQ_NAME[a.band.freq]
+    put(pictures[bn] or picture(bn, Canvas.text_width(a.band.band, 5), 35, label(a.band.band, 5, RED)), 250, 30, x, y, unit)
+    put(pictures[fn] or picture(fn, Canvas.text_width(a.band.freq, 3), 21, label(a.band.freq, 3, AMBER)), 250, 76, x, y, unit)
     local lit = math.clamp(math.ceil(a.strength * 10), 1, 10)
-    put(picture("led" .. lit, 176, 12, bars(lit)), 250, 106, x, y, unit)
+    put(pictures[LED_NAME[lit]] or picture(LED_NAME[lit], 176, 12, bars(lit)), 250, 106, x, y, unit)
 end
 
 function M.unload()

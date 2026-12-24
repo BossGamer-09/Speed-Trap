@@ -733,7 +733,8 @@ function M.game_tick()
     end
     last_minute = now
     if M.clock >= save_at then
-        save_at = M.clock + 20
+        -- Every 2 minutes (each save writes the whole data file); it's also saved on unload.
+        save_at = M.clock + 120
         M.save("game_minutes", M.game_minutes)
     end
 end

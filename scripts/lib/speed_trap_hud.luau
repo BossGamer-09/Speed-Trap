@@ -119,7 +119,12 @@ function M.draw(x, y, size, smart, pulse, preview)
             sign.aspect = r
         end
     end
-    local p = picture(w.number, w.state, w.zone, w.round)
+    -- Remembered on the sign state, so a frame with no change does no string work.
+    local p = w.pic
+    if not p then
+        p = picture(w.number, w.state, w.zone, w.round)
+        w.pic = p
+    end
     if not p then
         return
     end
@@ -165,11 +170,11 @@ end
 
 -- `nearest` is the distance to the closest radar unit (nil if none), `range` is the radar's range.
 -- sound: the alert file to play (by band and strength), or nil for the plain beep.
-function M.detector_tick(nearest, range, at, has_display, sound)
+function M.detector_tick(nearest, range, at, has_display, sound, reach)
     if not M.detector_on() or nearest == nil then
         return
     end
-    local reach = range * C.detector_range_multiplier
+    reach = reach or range * C.detector_range_multiplier
     if nearest > reach then
         return
     end
