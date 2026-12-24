@@ -89,14 +89,36 @@ Bystanders you blast past may **call the police**. A witness never fines you; th
 
 After a call comes in, there are no other witness calls for 3 minutes, and none while police are already looking for your car.
 
-### Extras
-- **Speed-limit sign** in the corner of the minimap. It shows the limit only, not your speed, coloured like a navigation app's: white when you're fine, orange when you're over, red when a ticket is likely. US style, or round metric style.
+### BG-RADAR detector
 
-  <img src="docs/images/sign-45.png" alt="Speed limit 45, under the limit" width="80"> <img src="docs/images/sign-45-orange.png" alt="Speed limit 45, over the limit" width="80"> <img src="docs/images/sign-45-red.png" alt="Speed limit 45, ticket likely" width="80"> <img src="docs/images/sign-work.png" alt="Work zone 25" width="80"> <img src="docs/images/sign-school.png" alt="School zone 20" width="80"> <img src="docs/images/sign-metric-70.png" alt="Metric round sign, 70" width="80">
+Buy the radar detector ($600) on the app's Shop tab. While it's on and you're driving, the **BG-RADAR** dash unit shows on screen and alerts you to police radar before it can clock you. It picks radar up from further away than the radar's own range.
 
-- **Radar detector** ($600) beeps near police radar, and shows the **BG-RADAR** dash display at the top of the screen. It has your speed in a box that turns red on an alert, an arrow pointing to the radar (front, rear, left or right), the band (K or Ka) and frequency, and a 10-bar signal meter that fills as you get closer. A strong signal flashes the arrow. Sheriff cars run K band and city and state police run Ka. Ka band alerts with a fast two-tone warble and K band with a softer pulsed tone; both get more urgent as the signal gets stronger. To use your own sounds, replace `scripts/speed_trap/alert_ka_1.wav` .. `alert_ka_3.wav` and `alert_k_1.wav` .. `alert_k_3.wav` (1 = weak, 3 = strong).
+<p align="center">
+  <img src="docs/images/radar-ready.png" alt="BG-RADAR idle: speed 38 MPH, READY" width="480"><br>
+  <img src="docs/images/radar-ka-ahead.png" alt="BG-RADAR alert: Ka band 34.700 GHz ahead, strong signal" width="480"><br>
+  <img src="docs/images/radar-k-behind.png" alt="BG-RADAR alert: K band 24.150 GHz behind, medium signal" width="480"><br>
+  <img src="docs/images/radar-ka-left.png" alt="BG-RADAR alert: Ka band 35.500 GHz to the left, weak signal" width="480">
+</p>
 
-### Moving the display and the sign
+| Part | Shows |
+|---|---|
+| Speed box | Your speed in mph or km/h (follows the Units setting). Grey when quiet, red during an alert. |
+| Arrow | Where the radar car is: ahead, behind, left or right of your car. It flashes when the signal is strong. |
+| Band and frequency | **K** 24.150 GHz for county sheriffs. **Ka** 34.700 or 35.500 GHz for city and state police. |
+| Signal meter | 10 bars, green to red, filling as you get closer. |
+| READY | No radar in range. |
+
+**Sounds.** Ka band alerts with a fast two-tone warble, and K band with a softer pulsed tone. You hear 1, 2 or 3 pulses depending on the signal strength, and they repeat faster as you get closer. To use your own sounds, replace these files in `scripts/speed_trap/` (22 kHz mono WAV): `alert_ka_1.wav` to `alert_ka_3.wav` and `alert_k_1.wav` to `alert_k_3.wav` (1 = weak, 3 = strong).
+
+**Bands by agency.** The band comes from the officer driving the car: the area code in their model name says which agency they belong to. Leonard County and Kelly County sheriffs run K band; Vice City, Vice Beach, Port Gellhorn and the other city and state police run Ka. Change which codes count as sheriff with `sheriff_codes` in the config.
+
+**In a chase.** Tickets pause while you have wanted stars, but the detector keeps working, so you can see where the police chasing you are.
+
+**What it can't see.** Unmarked police cars (about 15% of them) don't show up on the detector.
+
+**It's illegal.** If an officer finds it at a traffic stop, you're fined $400 and may lose it.
+
+#### Moving the display and the sign
 
 Pick **MOVE DETECTOR** or **MOVE SIGN** on the app's Options tab, or the matching button in F10. The phone closes and a preview shows where it is now:
 
@@ -108,8 +130,14 @@ Pick **MOVE DETECTOR** or **MOVE SIGN** on the app's Options tab, or the matchin
 | Enter / A | Save |
 | Backspace / B | Cancel |
 
-The position is saved and kept between sessions. It is illegal: if an officer finds it at a stop, you're fined $400 and may lose it.
-- **Unmarked police cars:** about 15% of them, and the detector can't pick them up.
+The position is saved and kept between sessions. Turn the display off with **DETECTOR DISPLAY** on the Options tab; the beeps keep working.
+
+### Extras
+- **Speed-limit sign** in the corner of the minimap. It shows the limit only, not your speed, coloured like a navigation app's: white when you're fine, orange when you're over, red when a ticket is likely. US style, or round metric style.
+
+  <img src="docs/images/sign-45.png" alt="Speed limit 45, under the limit" width="80"> <img src="docs/images/sign-45-orange.png" alt="Speed limit 45, over the limit" width="80"> <img src="docs/images/sign-45-red.png" alt="Speed limit 45, ticket likely" width="80"> <img src="docs/images/sign-work.png" alt="Work zone 25" width="80"> <img src="docs/images/sign-school.png" alt="School zone 20" width="80"> <img src="docs/images/sign-metric-70.png" alt="Metric round sign, 70" width="80">
+
+- **Unmarked police cars:** about 15% of police cars carry no markings.
 - **Parked radar units** on freeway shoulders (optional).
 - **Court:** contest a ticket within 7 game days. You pay a $150 fee either way. Win and the fine is refunded and the points removed. Lose and you pay $250 in costs on top. Your chances depend on the offence and your record.
 - **Traffic school:** $500 to remove 3 points, once a week.
@@ -189,12 +217,12 @@ The tile is on **page 2** of the phone's home screen. Page 1 holds the 14 stock 
 | Notices on screen: All, Quiet (no tolls or insurance) or Police | All |
 | Speed-limit sign on/off | On |
 | Radar detector display | On |
-| Move sign / Move detector | Puts it anywhere on screen (see below) |
+| Move sign / Move detector | Puts it anywhere on screen ([how](#moving-the-display-and-the-sign)) |
 | Units: game setting, mph (US sign) or km/h (round sign) | Game setting |
 | Parked radar units on freeways | Off |
 | Sign: show only on limit changes or when over | Off |
 | Sign: pulse when red | On |
-| Sign size and position | Minimap corner (position in F10 only) |
+| Sign size and position | Minimap corner (change with Move sign) |
 
 **Everything else** is in [`scripts/lib/speed_trap_config.luau`](scripts/lib/speed_trap_config.luau), with a comment on every value: speed limits per road type, fines, points, suspensions, zones and hours, camera and toll prices, witness chances, court odds, insurance rates and more. Save the file and VISE reloads it, no restart needed.
 
@@ -279,9 +307,14 @@ This is a maintainer tool, not shipped in the zip. Run it from your own clone; W
 ```
 scripts/
   speed_trap.luau           main script: radar, stops, outcomes, menu
-  lib/speed_trap_*.luau     config, record, zones, violations, witnesses, HUD sign, phone app, helpers
-  speed_trap/               icon and sounds
+  lib/speed_trap_*.luau     config, record, zones, violations, witnesses, HUD sign, BG-RADAR display,
+                            phone app, helpers
+  lib/speed_trap_agencies.luau  police officer models and their area codes (for detector bands)
+  speed_trap/               icon, detector alerts and other sounds
 tools/build-release.ps1     builds the release zip
+tools/make_alerts.js        makes the detector alert sounds
+tools/make_agencies.js      rebuilds the officer model table from a ped name list
+tools/render_radar.js       renders the BG-RADAR images in docs/images
 Install.cmd                 installer (plain batch, robocopy)
 ```
 
@@ -290,7 +323,8 @@ Install.cmd                 installer (plain batch, robocopy)
 ## Credits and license
 
 - The phone screen method, the phone control lists and the mission checks follow **[Leonida Exchange](https://github.com/Geovannisz/leonida-exchange)** by Geovannisz (MIT). See [NOTICE.md](NOTICE.md).
-- Road-cone model names come from Kerosene's object list.
+- Road-cone model names come from Kerosene's object list; police officer model names come from Kerosene's ped list.
+- BG-RADAR is an original design. Its alert sounds are generated by `tools/make_alerts.js`; no recorded samples are used.
 - Built on VISE and VODKA.
 
 Released under the **MIT License**. See [LICENSE](LICENSE).
