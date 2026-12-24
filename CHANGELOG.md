@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.2
+
+- **Native notifications:** notices now use the game's own phone notification above the minimap, with its sound, in place of the notice card. Long notices no longer need splitting. The card is kept as a fallback.
+- **Work zones are stricter:** 5 or more cones, drums or barricades within 15 m of you and at road level, seen on 3 checks in a row (about 5 seconds). A zone ends after 3 checks without them. This stops stray cones from starting a work zone.
+- **App fixes:** the seven tab names no longer overlap, and the footer's up arrow draws properly.
+- README images are now renders of the app and the speed-limit sign.
+
 ## 2.4.1
 
 - **Installer:** `Install.cmd` is now a plain batch file that copies the files with Windows' built-in robocopy. No PowerShell and no execution-policy bypass. It works the same way: default or custom VODKA folder, config backup, `/uninstall`. The mod itself is unchanged.

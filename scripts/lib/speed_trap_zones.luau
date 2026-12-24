@@ -72,10 +72,11 @@ local function school_hours()
     return false
 end
 
--- Road cones near the road mean road work (two or more, so one stray cone doesn't count). Model names
+-- Road cones close to you mean road work (5 or more, seen on 3 checks in a row). Model names
 -- are checked with IS_MODEL_VALID first.
 local cone_keys = nil
 local cone_at, cone_near = -99, false
+local cone_streak, cone_zone = 0, false   -- checks in a row with (+) or without (-) enough cones
 -- A wide area search: if the game ever dies during the first one, cone detection stays off afterwards.
 local cones_off = U.load("cones_off", false)
 if U.load("probe_cones", false) then
@@ -113,16 +114,34 @@ local function cones_near(p)
         for _, key in ipairs(cone_keys) do
             wanted[key] = true
         end
+        -- Count only cones close to you and at road level (not on a bridge above or a street below).
         local hits = 0
+        local need = C.cones_needed or 5
+        local rise = C.cone_max_height_m or 3
         for _, e in ipairs(U.objects_near(p, C.cone_radius_m, 300)) do
             if wanted[U.N("ENTITY::GET_ENTITY_MODEL", "h->u64", e)] then
-                hits += 1
-                if hits >= (C.cones_needed or 2) then
-                    cone_near = true
-                    break
+                local q = U.pos(e)
+                if q and math.abs(q.z - p.z) <= rise and U.dist2d(q, p) <= C.cone_radius_m then
+                    hits += 1
+                    if hits >= need then
+                        break
+                    end
                 end
             end
         end
+        -- A work zone starts after cones are found on several checks in a row, and ends after a few
+        -- checks without them, so a stray group of cones or one pass by a roadside stack doesn't count.
+        if hits >= need then
+            cone_streak = math.max(cone_streak, 0) + 1
+        else
+            cone_streak = math.min(cone_streak, 0) - 1
+        end
+        if cone_streak >= (C.cone_checks_on or 3) then
+            cone_zone = true
+        elseif cone_streak <= -(C.cone_checks_off or 3) then
+            cone_zone = false
+        end
+        cone_near = cone_zone
     end
     if not cones_proven and #cone_keys > 0 then
         cones_proven = true

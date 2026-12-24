@@ -4,13 +4,15 @@
 
 Speed Trap is a Luau script for the [VISE](https://github.com/letilav0/VISE) script hook on VODKA. It also adds **Traffic Court**, an app on the in-game phone with your licence, tickets, notices, court and settings.
 
-![Version](https://img.shields.io/badge/version-2.4.1-blue) ![Game build](https://img.shields.io/badge/game%20build-1.0.2.1-lightgrey) ![VISE](https://img.shields.io/badge/VISE-0.9.7-lightgrey) ![License](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-2.4.2-blue) ![Game build](https://img.shields.io/badge/game%20build-1.0.2.1-lightgrey) ![VISE](https://img.shields.io/badge/VISE-0.9.7-lightgrey) ![License](https://img.shields.io/badge/license-MIT-green)
 
 > Fan-made mod for single player. Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
 
-| Speed-limit sign on the minimap | A witness calls you in |
-|:---:|:---:|
-| <img src="docs/images/speed-limit-sign.png" alt="US-style speed limit 45 sign next to the minimap" width="400"> | <img src="docs/images/witness-notice.png" alt="Leonida Police notice card: a witness reported a speeding car" width="400"> |
+<p align="center">
+  <img src="docs/images/app-licence.png" alt="Traffic Court app, Licence tab" width="240">
+  <img src="docs/images/app-tickets.png" alt="Traffic Court app, Tickets tab" width="240">
+  <img src="docs/images/app-road.png" alt="Traffic Court app, Road tab" width="240">
+</p>
 
 ---
 
@@ -32,11 +34,11 @@ Speed Trap is a Luau script for the [VISE](https://github.com/letilav0/VISE) scr
 
 ## Quick start
 
-1. Download `Speed-Trap-v2.4.1.zip` from **[Releases](../../releases)** and extract it.
+1. Download `Speed-Trap-v2.4.2.zip` from **[Releases](../../releases)** and extract it.
 2. Run **`Install.cmd`**.
 3. Start the game and drive. Speed past a police car and see what happens.
 
-`vise.log` in your VODKA folder should show `[SpeedTrap] Speed Trap 2.4.1 loaded`.
+`vise.log` in your VODKA folder should show `[SpeedTrap] Speed Trap 2.4.2 loaded`.
 
 ---
 
@@ -73,7 +75,7 @@ When you're clocked, it's either a **traffic stop** (60% of the time, 70% on fre
 ### More than speeding
 - **Other offences:** red lights, driving on the pavement, wrong-way driving, weaving through traffic and drunk driving.
 - **School zones:** 20 mph limit, 07:00–09:00 and 14:00–16:00 on school days, double fines and an extra point.
-- **Work zones:** detected automatically from real road cones, drums and barricades near the road. The limit is 10 mph lower, with double fines.
+- **Work zones:** detected from real road cones, drums and barricades. It takes 5 or more within 15 m of you, at road level, for about 5 seconds, so a few stray cones don't count. The limit is 10 mph lower, with double fines.
 - **Speed and red-light cameras:** flash and bill you by mail. You can place your own from the app.
 - **Tolls:** toll points ($3) and toll roads (charged by distance on turnpikes and expressways).
 
@@ -85,13 +87,16 @@ Bystanders you blast past may **call the police**. A witness never fines you; th
 
 ### Extras
 - **Speed-limit sign** in the corner of the minimap. It shows the limit only, not your speed, coloured like a navigation app's: white when you're fine, orange when you're over, red when a ticket is likely. US style, or round metric style.
+
+  <img src="docs/images/sign-45.png" alt="Speed limit 45, under the limit" width="80"> <img src="docs/images/sign-45-orange.png" alt="Speed limit 45, over the limit" width="80"> <img src="docs/images/sign-45-red.png" alt="Speed limit 45, ticket likely" width="80"> <img src="docs/images/sign-work.png" alt="Work zone 25" width="80"> <img src="docs/images/sign-school.png" alt="School zone 20" width="80"> <img src="docs/images/sign-metric-70.png" alt="Metric round sign, 70" width="80">
+
 - **Radar detector** ($600) beeps near police radar. It is illegal: if an officer finds it at a stop, you're fined $400 and may lose it.
 - **Unmarked police cars:** about 15% of them, and the detector can't pick them up.
 - **Parked radar units** on freeway shoulders (optional).
 - **Court:** contest a ticket within 7 game days. You pay a $150 fee either way. Win and the fine is refunded and the points removed. Lose and you pay $250 in costs on top. Your chances depend on the offence and your record.
 - **Traffic school:** $500 to remove 3 points, once a week.
 - **Car insurance:** taken from your bank every game week. It's $60 plus $35 per licence point, and doubled while you're suspended.
-- **Notices** use the game's notice card. Long notices continue on a second card ("1/2", "2/2"), and notices that arrive together are merged into one card per sender.
+- **Notices** use the game's own phone notification above the minimap, with its notification sound. Notices that arrive together are merged into one per sender. If the phone notification isn't available, the mod falls back to the notice card.
 - **Pauses** during story missions and cutscenes, so you never get pulled over mid-mission.
 
 ---
@@ -112,6 +117,13 @@ The tile is on **page 2** of the phone's home screen. Page 1 holds the 14 stock 
 | **Zones** | Mark a school or work zone, speed or red-light camera, or toll point where you stand, or remove the nearest |
 | **Shop** | Radar detector, traffic school, mod on or off |
 | **Options** | The in-game settings ([see below](#settings)) |
+
+<p align="center">
+  <img src="docs/images/app-notices.png" alt="Notices tab" width="190">
+  <img src="docs/images/app-zones.png" alt="Zones tab" width="190">
+  <img src="docs/images/app-shop.png" alt="Shop tab" width="190">
+  <img src="docs/images/app-options.png" alt="Options tab" width="190">
+</p>
 
 | Action | Keyboard | Controller |
 |---|---|---|
@@ -205,7 +217,7 @@ or delete `scripts\speed_trap.luau`, `scripts\lib\speed_trap_*.luau` and `script
 
 - **Wanted stars:** in testing, the game hasn't applied wanted stars set by scripts. All tests so far were during a story mission, where stars may be blocked. Witness calls send a patrol car whether or not stars work.
 - **App location:** the app sits on page 2 of the phone, because page 1 holds only two mod apps.
-- **Messages app:** notices use the notice card, not the Messages app. In VISE 0.9.7, opening a mod chat in Messages stops the stock chats from opening.
+- **Messages app:** notices use the phone notification, not the Messages app. In VISE 0.9.7, opening a mod chat in Messages stops the stock chats from opening.
 - **Guessed natives:** some game functions are called with guessed arguments. Each is crash-guarded: if the game stops during its first call, that function stays off from the next start, and the log names it. **F10 → Re-enable guessed natives** turns them back on.
 
 ---

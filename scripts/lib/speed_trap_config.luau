@@ -134,8 +134,11 @@ return {
     work_zone_min_mph = 25,
     work_fine_multiplier = 2.0,
     detect_cones = true,
-    cone_radius_m = 25,
-    cones_needed = 2,
+    cone_radius_m = 15,          -- cones must be this close to you (2D)
+    cone_max_height_m = 3,       -- and at most this far above or below you
+    cones_needed = 5,            -- this many cones at once
+    cone_checks_on = 3,          -- on this many checks in a row (one check every 1.5 s) to start a zone
+    cone_checks_off = 3,         -- and missing on this many in a row to end it
     -- Road-work props (names confirmed valid in 1.0.2.1 by Kerosene's object list).
     cone_models = {
         "prop_am_roadcone_01a", "prop_am_roadcone_01b", "prop_am_roadcone_01c", "prop_am_roadcone_02a",

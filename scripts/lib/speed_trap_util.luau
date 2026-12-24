@@ -409,8 +409,50 @@ local function card_pieces(body)
     return pieces
 end
 
+-- The game's own phone notification (above the minimap, with the notification sound). Same call as
+-- Leonida Exchange and RydeME use. Text up to 255 bytes, so long notices need no splitting.
+local NOTIFY, CHIME = "VISE::_PHONE_NOTIFY", "VISE::_PHONE_PLAY_SOUND"
+local native_ok = nil   -- nil: not checked yet
+local function has_native()
+    if native_ok == nil then
+        local ok, hash = pcall(vise.native.resolve, NOTIFY)
+        native_ok = ok and type(hash) == "string" and hash ~= ""
+        vise.log(TAG .. "native phone notifications " .. (if native_ok then "available" else "unavailable, using cards"))
+    end
+    return native_ok
+end
+local function cstr(text)
+    text = string.gsub(text, "%c", " ")
+    if #text > 255 then
+        local i = 253
+        while i > 1 and text:byte(i) >= 128 and text:byte(i) < 192 do
+            i -= 1
+        end
+        text = text:sub(1, i - 1) .. "..."
+    end
+    return buffer.fromstring(text .. "\0")
+end
+local function show_native(title, body, seconds)
+    if not has_native() then
+        return false
+    end
+    local icon = card_icon()
+    local picture = if type(icon) == "string" and icon:match("^0[xX]%x+$") then icon else 0
+    local ok, id = pcall(vise.native.call, NOTIFY, "u32,buf,buf,buf,u32,u64,u32->u32",
+        vise.joaat("speed_trap"), cstr("Traffic Court"), cstr(title), cstr(body), 0, picture,
+        math.floor(seconds * 1000))
+    if not ok or type(id) ~= "number" or id <= 0 then
+        return false
+    end
+    pcall(vise.native.call, CHIME, "u32->b", 0x175D347A)
+    return true
+end
+
 local icon_logged = false
 local function show_card(title, body, seconds)
+    if show_native(title, body, seconds) then
+        return true
+    end
     local gn = vise.gameui
     if gn ~= nil and type(gn.notice) == "function" then
         local pic = card_icon()
@@ -426,7 +468,7 @@ end
 
 -- Queues a notice as one or more cards (split when longer than a card holds).
 local function enqueue(title, body, seconds)
-    local pieces = card_pieces(body)
+    local pieces = if has_native() then { body } else card_pieces(body)
     if #pieces == 1 then
         table.insert(card_queue, { title = title, body = pieces[1], seconds = seconds })
     else

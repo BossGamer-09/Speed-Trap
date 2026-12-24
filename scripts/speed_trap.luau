@@ -1,5 +1,5 @@
 --!nonstrict
--- Speed Trap v2.4.1 - traffic law for GTA VI single player.
+-- Speed Trap v2.4.2 - traffic law for GTA VI single player.
 -- Runs on VISE 0.9.7 (Luau) for build 1.0.2.1. Settings: scripts/lib/speed_trap_config.luau and the
 -- "Speed Trap" window in the VISE menu (F10).
 --
@@ -21,7 +21,7 @@
 -- Files: lib/speed_trap_*.luau (config, util, record, zones, violations, hud, witness, canvas,
 -- screen, phone). Uses lib/game_ui.luau for hints when it is installed (optional).
 
-local VERSION = "2.4.1"
+local VERSION = "2.4.2"
 
 local function need(name)
     local ok, m = pcall(require, name)

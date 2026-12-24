@@ -330,16 +330,23 @@ function M:header()
     c:text(112, 30, "TRAFFIC COURT", 4, COL.white)
     c:text(114, 72, "LEONIDA DMV", 2, COL.dim)
     -- Tabs.
-    local w = floor(512 / #TABS)
+    -- Each tab is as wide as its name plus an equal share of the spare room, so all seven fit.
+    local used = 0
+    for _, name in ipairs(TABS) do
+        used += Canvas.text_width(name, 2)
+    end
+    local pad = (512 - used) / #TABS
+    local x = 0
     for i, name in ipairs(TABS) do
-        local x = (i - 1) * w
+        local w = Canvas.text_width(name, 2) + pad
+        local x0, x1 = floor(x + 0.5), floor(x + w + 0.5)
         local on = i == self.tab
-        c:rect(x, 112, w, 48, if on then COL.sel else COL.bg)
+        c:rect(x0, 112, x1 - x0, 48, if on then COL.sel else COL.bg)
         if on then
-            c:rect(x, 156, w, 4, COL.amber)
+            c:rect(x0, 156, x1 - x0, 4, COL.amber)
         end
-        local label = string.sub(name, 1, 7)
-        c:text(x + (w - Canvas.text_width(label, 2)) / 2, 129, label, 2, if on then COL.white else COL.dim)
+        c:text(x0 + floor(pad / 2 + 0.5), 129, name, 2, if on then COL.white else COL.dim)
+        x += w
     end
 end
 
