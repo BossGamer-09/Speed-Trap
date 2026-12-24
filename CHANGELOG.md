@@ -1,0 +1,46 @@
+# Changelog
+
+## 2.4.0
+
+- **Options tab** in the Traffic Court app: mod on/off, stop chance, ticket threshold, witness patrol cars, parked radar units, sign smart-show, pulse and size. These are the same settings as the F10 menu.
+- **Notice merging:** tickets, bills, tolls and court notices that arrive within a few seconds become one card per sender. Police instructions still show at once.
+
+## 2.3.0
+
+- **Missions:** Speed Trap pauses during story missions and cutscenes. A stop under way ends when a mission starts.
+- **Witness calls** send the nearest manned patrol car after you, lights on. It has 90 seconds to catch up before evading counts.
+- **Notices tab** in the app: the last 20 notices in full.
+- Witness calls ask for 1 wanted star and never lower a higher level.
+
+## 2.2.0
+
+- **Work zones:** detected from the game's real road cone, drum and barricade models.
+- **Parked radar units** on freeway shoulders rebuilt on a safe vehicle search (optional).
+- **Sign options:** smart-show (only on limit changes or when over) and pulse when red.
+- **Contest tickets in court:** a fee and a chance of winning; if you lose, you also pay costs.
+- **Traffic school:** pay to remove points, once a week.
+- **Car insurance:** a weekly premium that rises with licence points.
+- **Unmarked police cars:** invisible to the radar detector.
+- **Map:** the witness lookout search area.
+- Long notices split into numbered cards. Notice cards show the Traffic Court icon.
+- **Phone app:** the stock phone's controls are off while it's open, and Back no longer closes the whole phone. Screen hand-over reworked.
+- **Removed:** the Messages-app texts option (VISE bug).
+
+## 2.1.0
+
+- Code clean-up and refactor.
+- A **grace period** after a citation, so the next police car doesn't ticket you again.
+- Witnesses only report to police (lookout); they never fine you.
+- **Speed-limit sign** in the minimap corner (US or metric style, school and work variants).
+
+## 2.0.0
+
+- **Traffic Court phone app** (tile, plus T / right stick shortcut).
+- **Witness call-ins.**
+- Notices on the game's notice card.
+
+## 1.x
+
+- Police radar, traffic stops and bank-billed tickets, licence points and suspensions.
+- Warrants, known cars, school and work zones, speed and red-light cameras, tolls.
+- Red-light, pavement, wrong-way, weaving and drunk-driving offences, and a radar detector.
