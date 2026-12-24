@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1
+
+- **Installer:** `Install.cmd` is now a plain batch file that copies the files with Windows' built-in robocopy. No PowerShell and no execution-policy bypass. It works the same way: default or custom VODKA folder, config backup, `/uninstall`. The mod itself is unchanged.
+
 ## 2.4.0
 
 - **Options tab** in the Traffic Court app: mod on/off, stop chance, ticket threshold, witness patrol cars, parked radar units, sign smart-show, pulse and size. These are the same settings as the F10 menu.

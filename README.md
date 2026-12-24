@@ -4,7 +4,7 @@
 
 Speed Trap is a Luau script for the [VISE](https://github.com/letilav0/VISE) script hook on VODKA. It also adds **Traffic Court**, an app on the in-game phone with your licence, tickets, notices, court and settings.
 
-![Version](https://img.shields.io/badge/version-2.4.0-blue) ![Game build](https://img.shields.io/badge/game%20build-1.0.2.1-lightgrey) ![VISE](https://img.shields.io/badge/VISE-0.9.7-lightgrey) ![License](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-2.4.1-blue) ![Game build](https://img.shields.io/badge/game%20build-1.0.2.1-lightgrey) ![VISE](https://img.shields.io/badge/VISE-0.9.7-lightgrey) ![License](https://img.shields.io/badge/license-MIT-green)
 
 > Fan-made mod for single player. Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
 
@@ -28,11 +28,11 @@ Speed Trap is a Luau script for the [VISE](https://github.com/letilav0/VISE) scr
 
 ## Quick start
 
-1. Download `Speed-Trap-v2.4.0.zip` from **[Releases](../../releases)** and extract it.
+1. Download `Speed-Trap-v2.4.1.zip` from **[Releases](../../releases)** and extract it.
 2. Run **`Install.cmd`**.
 3. Start the game and drive. Speed past a police car and see what happens.
 
-`vise.log` in your VODKA folder should show `[SpeedTrap] Speed Trap 2.4.0 loaded`.
+`vise.log` in your VODKA folder should show `[SpeedTrap] Speed Trap 2.4.1 loaded`.
 
 ---
 
@@ -172,20 +172,22 @@ The tile is on **page 2** of the phone's home screen. Page 1 holds the 14 stock 
 
 ## Install, update, uninstall
 
-**Install:** extract the zip and run `Install.cmd`. It looks for VODKA in `%LOCALAPPDATA%\VODKA`. If yours is elsewhere, run this from the extracted folder in PowerShell, with your own path:
+**Install:** extract the zip and double-click **`Install.cmd`**. It looks for VODKA in `%LOCALAPPDATA%\VODKA`. If yours is elsewhere, give the folder, from a command prompt in the extracted folder or by dragging your VODKA folder onto `Install.cmd`:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\Install.ps1 -GameDir "D:\Games\VODKA"
 ```
+Install.cmd "D:\Games\VODKA"
+```
+
+`Install.cmd` is a plain batch file you can read in Notepad. It only copies files with Windows' built-in `robocopy`. It doesn't run PowerShell, change settings or download anything.
 
 **Manual install:** copy everything in `scripts\` into VODKA's `scripts\` folder.
 
 **Update:** run the installer again. If your config differs from the new default, it's saved as `speed_trap_config.luau.bak` first. In-game settings, your record, tickets and notices are kept, because VISE stores them.
 
-**Uninstall:**
+**Uninstall:** run this from a command prompt in the extracted folder, adding your VODKA folder after it if it's not in the default place:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\Install.ps1 -Uninstall
+```
+Install.cmd /uninstall
 ```
 
 or delete `scripts\speed_trap.luau`, `scripts\lib\speed_trap_*.luau` and `scripts\speed_trap\`.
@@ -222,8 +224,10 @@ or delete `scripts\speed_trap.luau`, `scripts\lib\speed_trap_*.luau` and `script
 To package your live install, run this from the repository folder:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\build-release.ps1 -Sync
+.\tools\build-release.ps1 -Sync
 ```
+
+This is a maintainer tool, not shipped in the zip. Run it from your own clone; Windows may ask you to allow local scripts first (`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`).
 
 `-Sync` first copies the current files from `%LOCALAPPDATA%\VODKA\scripts` into the repository. The script then builds `dist\Speed-Trap-v<version>.zip` and a SHA-256 checksum. The version is read from `scripts/speed_trap.luau`.
 
@@ -235,7 +239,7 @@ scripts/
   lib/speed_trap_*.luau     config, record, zones, violations, witnesses, HUD sign, phone app, helpers
   speed_trap/               icon and sounds
 tools/build-release.ps1     builds the release zip
-Install.ps1 / Install.cmd   installer
+Install.cmd                 installer (plain batch, robocopy)
 ```
 
 ---

@@ -28,7 +28,7 @@ $stage = Join-Path $dist $name
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force $stage | Out-Null
 
-foreach ($item in 'scripts', 'README.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE.md', 'Install.ps1', 'Install.cmd') {
+foreach ($item in 'scripts', 'README.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE.md', 'Install.cmd') {
     Copy-Item (Join-Path $root $item) $stage -Recurse -Force
 }
 $zip = Join-Path $dist "$name.zip"
