@@ -4,6 +4,7 @@
 
 - **Radar variety.** Each patrol car rolls its speed gear by agency: no radar, constant-on radar, instant-on radar (silent until it fires a short burst) or laser (invisible to the detector). Shares are in radar_setups; freeways get more laser.
 - The detector works during story missions (tickets still pause), but only while you drive: it hides in cutscenes and in passenger seats.
+- Cutscenes are caught more reliably: the cutscene flag, a scripted camera in place of the gameplay camera, or a faded-out screen all hide the detector and the speed sign.
 - The detector signal meter is one row of 10 LEDs (the slanted bars looked like two overlapping rows).
 
 ## 2.6.0

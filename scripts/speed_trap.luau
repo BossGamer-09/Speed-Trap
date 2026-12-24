@@ -1708,19 +1708,15 @@ vise.on_tick(function(dt)
         tick_stop(dt, player, mine, p)
         return
     end
-    if not mine then
+    if not mine or U.cutscene_playing() then
+        -- On foot, in a passenger seat or in a cutscene: nothing on screen, nothing checked.
         lock, recog, pending = {}, 0, {}
         V.reset()
         HUD.reset_sign()
         return
     end
     if U.mission_active() then
-        -- No tickets during missions, but the detector keeps working (not in cutscenes).
-        if U.cutscene_playing() then
-            lock, recog, pending = {}, 0, {}
-            HUD.reset_sign()
-            return
-        end
+        -- No tickets during missions, but the detector keeps working.
         lock, recog, pending = {}, 0, {}
         V.reset()
         HUD.reset_sign()

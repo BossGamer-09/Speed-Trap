@@ -644,15 +644,37 @@ end
 -- True during a story mission or a cutscene (natives from Leonida Exchange's lx_game.luau). Checked
 -- twice a second; the answer is kept in between.
 local mission_at, mission_on, mission_was = -1, false, false
--- True while a cutscene plays (checked twice a second).
-local cutscene_on, cutscene_at = false, -99
-function M.cutscene_playing()
-    if M.clock >= cutscene_at then
-        cutscene_at = M.clock + 0.5
-        local ok, cs = pcall(vise.native.call, "ANIMSCENE::_IS_CUTSCENE_PLAYING", "->b")
-        cutscene_on = ok and cs == true
+-- True during a cutscene or anything like one, checked 4 times a second: the cutscene native, a
+-- scripted camera in place of the gameplay one (the cinematic camera you pick yourself still counts as
+-- play), or the screen faded out.
+local cutscene_on, cutscene_at, cutscene_why = false, -99, nil
+local function flag(name)
+    local ok, v = pcall(vise.native.call, name, "->b")
+    if ok and type(v) == "boolean" then
+        return v
     end
-    return cutscene_on
+    return nil
+end
+function M.cutscene_playing()
+    if M.clock < cutscene_at then
+        return cutscene_on
+    end
+    cutscene_at = M.clock + 0.25
+    local why = nil
+    if flag("ANIMSCENE::_IS_CUTSCENE_PLAYING") == true then
+        why = "cutscene"
+    elseif flag("CAM::IS_SCREEN_FADED_OUT") == true then
+        why = "screen faded out"
+    elseif flag("CAM::IS_GAMEPLAY_CAM_RENDERING") == false and flag("CAM::IS_CINEMATIC_CAM_RENDERING") == false
+        and flag("CAM::IS_CINEMATIC_FIRST_PERSON_VEHICLE_INTERIOR_CAM_RENDERING") ~= true then
+        why = "scripted camera"
+    end
+    local on = why ~= nil
+    if on ~= cutscene_on or why ~= cutscene_why then
+        vise.log(TAG .. (if on then "hidden: " .. why else "hidden: no (gameplay camera)"))
+    end
+    cutscene_on, cutscene_why = on, why
+    return on
 end
 
 function M.mission_active()
