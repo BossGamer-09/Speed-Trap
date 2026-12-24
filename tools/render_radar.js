@@ -36,18 +36,18 @@ function arrow(dir) {
   if (dir === 'left') return [72, 56, c => { for (let k = 0; k < 28; k++) { const h = k + 1; c.rect(k, 28 - h, 1, h * 2, RED); } c.rect(28, 16, 44, 24, RED); }];
   return [72, 56, c => { for (let k = 0; k < 28; k++) { const h = k + 1; c.rect(71 - k, 28 - h, 1, h * 2, RED); } c.rect(0, 16, 44, 24, RED); }];
 }
-function bars(lit) { return c => { for (let i = 1; i <= 10; i++) { const x = (i - 1) * 18, col = i <= lit ? BARS[i - 1] : DIM; c.rect(x + 3, 0, 12, 5, col); c.rect(x, 5, 12, 5, col); } }; }
+function bars(lit) { return c => { for (let i = 1; i <= 10; i++) c.rect((i - 1) * 18, 0, 14, 12, i <= lit ? BARS[i - 1] : [40, 40, 46]); }; }
 function render(speed, a) {
   const c = new C(BW, BH); body(c);
   c.put(pic(96, 88, k => k.frame(0, 0, 96, 88, 4, a ? RED : DIM)), 44, 30);
   const s = String(speed), left = 44 + (96 - (s.length * 30 - 5)) / 2;
   [...s].forEach((d, i) => c.put(pic(25, 35, k => k.text(0, 0, d, 5, WHITE)), left + i * 30, 40));
   c.put(pic(tw('MPH', 2), 14, k => k.text(0, 0, 'MPH', 2, WHITE)), 44 + (96 - tw('MPH', 2)) / 2, 96);
-  if (!a) { c.put(pic(tw('READY', 4), 28, k => k.text(0, 0, 'READY', 4, DIM)), 250, 60); c.put(pic(180, 10, bars(0)), 250, 108); return c; }
+  if (!a) { c.put(pic(tw('READY', 4), 28, k => k.text(0, 0, 'READY', 4, DIM)), 250, 60); c.put(pic(176, 12, bars(0)), 250, 106); return c; }
   const [w, h, f] = arrow(a.dir); c.put(pic(w, h, f), 158 + (72 - w) / 2, 30 + (88 - h) / 2);
   c.put(pic(tw(a.band, 5), 35, k => k.text(0, 0, a.band, 5, RED)), 250, 30);
   c.put(pic(tw(a.freq, 3), 21, k => k.text(0, 0, a.freq, 3, AMBER)), 250, 76);
-  c.put(pic(180, 10, bars(a.lit)), 250, 108); return c;
+  c.put(pic(176, 12, bars(a.lit)), 250, 106); return c;
 }
 function png(c, file) {
   const raw = Buffer.alloc((c.w * 4 + 1) * c.h); for (let y = 0; y < c.h; y++) { raw[y * (c.w * 4 + 1)] = 0; Buffer.from(c.p.buffer, y * c.w * 4, c.w * 4).copy(raw, y * (c.w * 4 + 1) + 1); }

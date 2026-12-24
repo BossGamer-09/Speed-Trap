@@ -16,6 +16,7 @@ local BW, BH = 640, 176          -- the unit, in design pixels: screen on the le
 local rgb = Canvas.rgb
 local BODY, BEZEL, EDGE = rgb(22, 22, 25), rgb(34, 34, 38), rgb(10, 10, 12)
 local SCREEN, BUTTON, BUTTON_TEXT = rgb(4, 4, 6), rgb(28, 28, 32), rgb(150, 205, 235)
+local UNLIT = rgb(40, 40, 46)
 local RED, AMBER, DIM, WHITE = rgb(225, 30, 30), rgb(255, 170, 30), rgb(70, 70, 78), rgb(245, 245, 245)
 local BAR_COLORS = {
     rgb(120, 200, 90), rgb(150, 205, 80), rgb(190, 205, 60), rgb(225, 200, 45), rgb(245, 180, 40),
@@ -129,12 +130,9 @@ end
 local function bars(lit)
     return function(c)
         for i = 1, 10 do
+            -- One row of LEDs: a solid block each, lit from the left as the signal grows.
             local x = (i - 1) * 18
-            local on = i <= lit
-            local col = if on then BAR_COLORS[i] else DIM
-            -- A slight slant: each bar is two offset halves.
-            c:rect(x + 3, 0, 12, 5, col)
-            c:rect(x, 5, 12, 5, col)
+            c:rect(x, 0, 14, 12, if i <= lit then BAR_COLORS[i] else UNLIT)
         end
     end
 end
@@ -275,7 +273,7 @@ function M.draw(x, y, size, preview)
 
     if not a then
         put(picture("ready", Canvas.text_width("READY", 4), 28, label("READY", 4, DIM)), 250, 60, x, y, unit)
-        put(picture("meter0", 180, 10, bars(0)), 250, 108, x, y, unit)
+        put(picture("led0", 176, 12, bars(0)), 250, 106, x, y, unit)
         return
     end
     -- Strong signals flash the arrow.
@@ -287,7 +285,7 @@ function M.draw(x, y, size, preview)
     put(picture("band_" .. a.band.band, Canvas.text_width(a.band.band, 5), 35, label(a.band.band, 5, RED)), 250, 30, x, y, unit)
     put(picture("freq_" .. a.band.freq, Canvas.text_width(a.band.freq, 3), 21, label(a.band.freq, 3, AMBER)), 250, 76, x, y, unit)
     local lit = math.clamp(math.ceil(a.strength * 10), 1, 10)
-    put(picture("meter" .. lit, 180, 10, bars(lit)), 250, 108, x, y, unit)
+    put(picture("led" .. lit, 176, 12, bars(lit)), 250, 106, x, y, unit)
 end
 
 function M.unload()

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The detector signal meter is one row of 10 LEDs (the slanted bars looked like two overlapping rows).
+
 ## 2.6.0
 
 - **BG-RADAR detector display.** With the radar detector on, a dash unit sits at the top of the screen:
