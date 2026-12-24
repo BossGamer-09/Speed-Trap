@@ -1037,8 +1037,12 @@ local function current_vehicle(player)
     if not valid(v) then
         return nil
     end
-    if N("VEHICLE::GET_PED_IN_VEHICLE_SEAT", "h,i32->h", v, DRIVER_SEAT) == player
-        or N("PED::GET_SEAT_PED_IS_USING", "h->i32", player) == DRIVER_SEAT then
+    -- Only the driver's seat counts. The seat-in-use check is a fallback for when the first native fails.
+    local driver = N("VEHICLE::GET_PED_IN_VEHICLE_SEAT", "h,i32->h", v, DRIVER_SEAT)
+    if driver ~= nil then
+        return if driver == player then v else nil
+    end
+    if N("PED::GET_SEAT_PED_IS_USING", "h->i32", player) == DRIVER_SEAT then
         return v
     end
     return nil
@@ -1711,7 +1715,12 @@ vise.on_tick(function(dt)
         return
     end
     if U.mission_active() then
-        -- No tickets during missions, but the detector keeps working.
+        -- No tickets during missions, but the detector keeps working (not in cutscenes).
+        if U.cutscene_playing() then
+            lock, recog, pending = {}, 0, {}
+            HUD.reset_sign()
+            return
+        end
         lock, recog, pending = {}, 0, {}
         V.reset()
         HUD.reset_sign()

@@ -122,7 +122,7 @@ Buy the radar detector ($600) on the app's Shop tab. While it's on and you're dr
 
 **Bands by agency.** The band comes from the officer driving the car: the area code in their model name says which agency they belong to. Leonard County and Kelly County sheriffs run K band; Vice City, Vice Beach, Port Gellhorn and the other city and state police run Ka. Change which codes count as sheriff with `sheriff_codes` in the config.
 
-**In a chase or a mission.** Tickets pause while you have wanted stars or are on a story mission, but the detector keeps working.
+**In a chase or a mission.** Tickets pause while you have wanted stars or are on a story mission, but the detector keeps working. It only shows while you're driving: not on foot, in a passenger seat or during cutscenes.
 
 **What it can't see.** Laser guns, instant-on radar until it fires, cars with no radar running, and unmarked police cars (about 15% of them). A quiet detector doesn't mean you're safe.
 

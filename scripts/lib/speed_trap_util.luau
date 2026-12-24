@@ -644,6 +644,17 @@ end
 -- True during a story mission or a cutscene (natives from Leonida Exchange's lx_game.luau). Checked
 -- twice a second; the answer is kept in between.
 local mission_at, mission_on, mission_was = -1, false, false
+-- True while a cutscene plays (checked twice a second).
+local cutscene_on, cutscene_at = false, -99
+function M.cutscene_playing()
+    if M.clock >= cutscene_at then
+        cutscene_at = M.clock + 0.5
+        local ok, cs = pcall(vise.native.call, "ANIMSCENE::_IS_CUTSCENE_PLAYING", "->b")
+        cutscene_on = ok and cs == true
+    end
+    return cutscene_on
+end
+
 function M.mission_active()
     if M.clock < mission_at then
         return mission_on
