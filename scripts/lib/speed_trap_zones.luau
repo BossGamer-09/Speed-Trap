@@ -106,7 +106,7 @@ local function cones_near(p)
     end
     cone_near = false
     if not cones_proven and #cone_keys > 0 then
-        U.save("probe_cones", true)
+        U.save_now("probe_cones", true)
     end
     -- One area search (RydeME's door finder uses it), then the models of what it found.
     if #cone_keys > 0 then

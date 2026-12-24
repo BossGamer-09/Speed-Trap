@@ -458,8 +458,10 @@ local function police_near(p, range, mine, far)
         end
     end
     if far then
+        -- A car stays on the detector while it exists and is in reach, even if its officer gets out
+        -- (radar keeps running in a parked patrol car).
         for v, driver in pairs(tracked) do
-            if valid(v) and valid(driver) and U.driven_by(driver) == v then
+            if valid(v) then
                 add(v, driver)
             else
                 tracked[v] = nil
@@ -1154,6 +1156,33 @@ local function lookout_active()
     return lookout
 end
 
+-- Logs why an alert ended (once per alert), to tell a car out of reach from one that went quiet.
+local alert_veh = nil
+local function note_signal(cop, cops, reach)
+    if cop then
+        alert_veh = cop.veh
+        return
+    end
+    if not alert_veh then
+        return
+    end
+    local last = nil
+    for _, c in ipairs(cops) do
+        if c.veh == alert_veh then
+            last = c
+            break
+        end
+    end
+    if last then
+        log(string.format("detector: alert ended, car still found %.0f m away (radar %s%s)", last.d, tostring(last.mode),
+            if last.unmarked then ", unmarked" else ""))
+    else
+        log(string.format("detector: alert ended, car out of reach or gone (%s, reach %.0f m)",
+            if valid(alert_veh) then "exists" else "gone", reach or 0))
+    end
+    alert_veh = nil
+end
+
 -- The detector's reach for this road, or nil when it's off.
 local function detector_reach(range, freeway)
     if not HUD.detector_on() then
@@ -1172,11 +1201,15 @@ local function chase_scan(p, mine)
     local range = if road.class == "freeway" then C.freeway_radar_range_m else C.radar_range_m
     local reach = detector_reach(range, road.class == "freeway")
     local nearest_radar, nearest_cop = nil, nil
-    for _, cop in ipairs(police_near(p, range, mine, reach)) do
+    local cops = police_near(p, range, mine, reach)
+    for _, cop in ipairs(cops) do
         if on_air(cop, range, false) then
             nearest_radar, nearest_cop = cop.d, cop
             break
         end
+    end
+    if reach then
+        note_signal(nearest_cop, cops, reach)
     end
     if Radar and reach then
         Radar.update(nearest_cop, range, reach, mine, p, mph)
@@ -1269,6 +1302,9 @@ local function check(dt, player, mine, p)
         end
     end
     lock = live
+    if reach then
+        note_signal(nearest_cop, cops, reach)
+    end
     if Radar and reach then
         Radar.update(nearest_cop, range, reach, mine, p, mph)
     end
@@ -1397,6 +1433,17 @@ local function act_toggle_detector()
     return "Radar detector " .. (if HUD.detector_on() then "on." else "off.")
 end
 
+-- Drops any radar lock, recognition and pending offences without making new tables every frame.
+local function forget_scan()
+    if next(lock) then
+        table.clear(lock)
+    end
+    if next(pending) then
+        table.clear(pending)
+    end
+    recog = 0
+end
+
 local function act_reset_record()
     R.reset()
     for k in pairs(stats) do
@@ -1405,6 +1452,48 @@ local function act_reset_record()
     owed_evade = 0
     save_stats()
     return "Driving record cleared."
+end
+
+-- Clean licence: points, suspension, unpaid tickets, warrant, cars on file and owed evasion fines.
+local function act_reset_licence()
+    R.reset_licence()
+    owed_evade = 0
+    U.save("owed_evade", owed_evade)
+    return "Licence reset: no points, suspension, unpaid tickets or warrant."
+end
+
+-- For when something gets stuck: ends any stop, the lookout and our stars, and clears the mod's
+-- police cars, markers and detector tracking. The record is kept.
+local function act_unstick()
+    pcall(end_stop, "reset")
+    lookout = nil
+    pcall(remove_search_blip)
+    pcall(remove_officer_blip)
+    if st_stars > 0 then
+        pcall(clear_wanted, "reset")
+    end
+    st_stars, wanted_check = 0, nil
+    for _, u in ipairs(units) do
+        pcall(delete_vehicle, u.veh)
+    end
+    table.clear(units)
+    table.clear(tracked)
+    table.clear(burst_until)
+    table.clear(radar_roll)
+    forget_scan()
+    cooldown = 0
+    if Radar then
+        pcall(Radar.reset)
+    end
+    pcall(HUD.reset_sign)
+    return "Fixed: stop, lookout, stars and police markers cleared."
+end
+
+local function run_reset(kind)
+    local msg = if kind == "licence" then act_reset_licence() elseif kind == "unstick" then act_unstick()
+        else (act_unstick() and act_reset_record() and "Everything reset: record, tickets, stats and any stop.")
+    log("reset: " .. kind)
+    U.text("Leonida DMV", msg)
 end
 
 -- Court: pay the fee, roll the verdict. Dismissed: fine back (or taken off unpaid), points removed.
@@ -1502,13 +1591,21 @@ local SETTINGS = {
     { label = "SIGN: PULSE WHEN RED", key = "sign_pulse", store = "sign_pulse" },
     { label = "MOVE SIGN", action = "sign" },
     { label = "MOVE DETECTOR", action = "detector" },
+    { label = "RESET LICENCE", reset = "licence" },
+    { label = "FIX STUCK STOP", reset = "unstick" },
+    { label = "RESET EVERYTHING", reset = "all" },
 }
+-- Resets need a second press within 3 seconds (run_reset is above).
+local reset_armed, reset_armed_at = nil, -99
 local function settings_rows()
     local rows = {}
     for i, st in ipairs(SETTINGS) do
         local v = opt[st.key]
-        local text = if st.action then "MOVE" elseif st.step then st.show(v) else (if v then "ON" else "OFF")
-        rows[i] = { label = st.label, text = text, number = st.step ~= nil, on = v == true, action = st.action ~= nil }
+        local armed = st.reset ~= nil and reset_armed == st.reset and U.clock - reset_armed_at < 3
+        local text = if st.action then "MOVE" elseif st.reset then (if armed then "A AGAIN" else "RESET")
+            elseif st.step then st.show(v) else (if v then "ON" else "OFF")
+        rows[i] = { label = st.label, text = text, number = st.step ~= nil, on = v == true, action = st.action ~= nil,
+            reset = st.reset ~= nil, armed = armed }
     end
     return rows
 end
@@ -1520,6 +1617,15 @@ local function settings_change(i, dir)
     end
     if st.action then
         start_move(st.action)
+        return
+    end
+    if st.reset then
+        if reset_armed == st.reset and U.clock - reset_armed_at < 3 then
+            reset_armed = nil
+            run_reset(st.reset)
+        else
+            reset_armed, reset_armed_at = st.reset, U.clock
+        end
         return
     end
     if st.step then
@@ -1654,17 +1760,6 @@ local function tick_move(dt)
     end
 end
 
--- Drops any radar lock, recognition and pending offences without making new tables every frame.
-local function forget_scan()
-    if next(lock) then
-        table.clear(lock)
-    end
-    if next(pending) then
-        table.clear(pending)
-    end
-    recog = 0
-end
-
 vise.on_tick(function(dt)
     local okn, ready = pcall(vise.native.available)
     if not okn or ready ~= true then
@@ -1673,6 +1768,7 @@ vise.on_tick(function(dt)
     dt = math.clamp(type(dt) == "number" and dt or 0.016, 0, 0.25)
     U.clock += dt
     U.units_mode, U.notice_mode = opt.units, opt.notices
+    U.flush_saves(1)
     U.pump_notices()
     if wanted_check and U.clock >= wanted_check.at then
         local after = wanted_level()
@@ -1750,6 +1846,11 @@ vise.on_tick(function(dt)
             return
         end
         tick_stop(dt, player, mine, p)
+        -- The detector keeps alerting through a stop.
+        if stop and mine and not U.cutscene_playing() then
+            update_road(p)
+            chase_scan(p, mine)
+        end
         return
     end
     if not mine or U.cutscene_playing() then
@@ -1816,6 +1917,7 @@ vise.on_unload(function()
     save_stats()
     pcall(R.save)
     U.save("game_minutes", U.game_minutes)
+    U.flush_saves(math.huge)
 end)
 
 -- ------------------------------------------------------------------ menu (F10)
@@ -2022,9 +2124,23 @@ if vise.ui and vise.ui.on_menu then
                 table.insert(requests, U.guess_reset)
             end
             ui.same_line()
-            if ui.button("Reset record and stats") then
-                queue(act_reset_record)
+            -- Resets: click twice within 3 seconds.
+            local function reset_button(kind, label)
+                local armed = reset_armed == kind and U.clock - reset_armed_at < 3
+                if ui.button(if armed then label .. ": click again to confirm" else label) then
+                    if armed then
+                        reset_armed = nil
+                        table.insert(requests, function() run_reset(kind) end)
+                    else
+                        reset_armed, reset_armed_at = kind, U.clock
+                    end
+                end
             end
+            reset_button("licence", "Reset licence")
+            ui.same_line()
+            reset_button("unstick", "Fix stuck stop / stars")
+            ui.same_line()
+            reset_button("all", "Reset everything")
             if ui.button("Test notice") then
                 table.insert(requests, function()
                     U.text("Leonida Traffic Court", "Test notice: Speed Trap notices look like this, above the minimap.")

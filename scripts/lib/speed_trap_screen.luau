@@ -77,6 +77,15 @@ function M:drop_old(now, all, keep_session)
     end
 end
 
+-- Whether upload would take a picture now (so the caller paints only when it will be used).
+function M:can_upload(now)
+    if not self.supported or now - self.last_upload < 0.12 then
+        return false
+    end
+    self:drop_old(now, false)
+    return #self.frames < KEEP_FRAMES
+end
+
 -- Uploads a new picture (at most about 8 a second). Returns true when it was taken.
 function M:upload(now, canvas)
     if not self.supported or now - self.last_upload < 0.12 then

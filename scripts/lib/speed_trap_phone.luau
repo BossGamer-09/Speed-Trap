@@ -654,7 +654,7 @@ function M:options()
         local r = rows[i]
         local sel = i == self.row
         local text = if sel and self.editing then "< " .. r.text .. " >" else r.text
-        local color = if sel and self.editing then COL.amber elseif r.action then COL.amber elseif r.number then COL.white elseif r.on then COL.green else COL.red
+        local color = if sel and self.editing then COL.amber elseif r.armed then COL.red elseif r.action or r.reset then COL.amber elseif r.number then COL.white elseif r.on then COL.green else COL.red
         self:item(y, r.label, text, sel, color)
         y += 56
     end
@@ -788,7 +788,7 @@ function M:tick(dt)
         if self.msg and self.time >= self.msg_until then
             self.msg, self.dirty = nil, true
         end
-        if self.dirty or self.time >= self.paint_at then
+        if (self.dirty or self.time >= self.paint_at) and self.screen:can_upload(self.time) then
             self:paint()
             if self.screen:upload(self.time, self.canvas) then
                 self.dirty, self.paint_at = false, self.time + every

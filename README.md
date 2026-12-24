@@ -234,6 +234,14 @@ The tile is on **page 2** of the phone's home screen. Page 1 holds the 14 stock 
 | Sign: pulse when red | On |
 | Sign size and position | Minimap corner (change with Move sign) |
 
+**Resets** (Options tab or F10, press twice within 3 seconds):
+
+| Reset | Clears | Keeps |
+|---|---|---|
+| Reset licence | Points, suspension, unpaid tickets, warrant, cars on file | Ticket history, stats |
+| Fix stuck stop | Any traffic stop, witness lookout, Speed Trap's stars, officer marker, the mod's parked radar cars | Your whole record |
+| Reset everything | All of the above, ticket history, stats, traffic school timer | Marked zones, the detector |
+
 **Everything else** is in [`scripts/lib/speed_trap_config.luau`](scripts/lib/speed_trap_config.luau), with a comment on every value: speed limits per road type, fines, points, suspensions, zones and hours, camera and toll prices, witness chances, court odds, insurance rates and more. Save the file and VISE reloads it, no restart needed.
 
 ---
@@ -293,6 +301,8 @@ or delete `scripts\speed_trap.luau`, `scripts\lib\speed_trap_*.luau` and `script
 **I never get tickets.** Police need a clear line of sight within radar range, and the mod pauses during missions and cutscenes. You may also be inside the 5-minute grace period after your last citation.
 
 **The limit on a road looks wrong.** Limits come from the game's road data, with a road-type fallback (residential 30, city 40, highway 55, freeway 70). You can change the fallbacks and street-name rules in the config. When reporting it, include the road name from the Road tab.
+
+**Something is stuck** (a stop that never ends, stars that won't clear, a marker left on the map): use **Fix stuck stop** on the Options tab or in F10.
 
 **The game crashed.** Send the `[SpeedTrap]` lines from `vise.log`. If a guessed native caused it, it switches itself off on the next start.
 

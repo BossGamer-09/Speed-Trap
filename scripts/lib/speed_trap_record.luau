@@ -316,7 +316,21 @@ function M.insurance_due()
     return due
 end
 
+-- A clean licence: no points, suspension, unpaid tickets (so no warrant) or cars on file. Keeps the
+-- ticket history.
+function M.reset_licence()
+    rec.points = {}
+    rec.suspended_until = 0
+    rec.suspensions = 0
+    rec.cars = {}
+    rec.unpaid = 0
+    save()
+end
+
+-- Everything, including the history and the traffic school timer.
 function M.reset()
+    school_at = -1e9
+    U.save("rec_school_at", school_at)
     rec.points = {}
     rec.suspended_until = 0
     rec.suspensions = 0

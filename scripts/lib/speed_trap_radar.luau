@@ -337,6 +337,12 @@ function M.draw(x, y, size, preview)
     put(pictures[LED_NAME[lit]] or picture(LED_NAME[lit], 176, 12, bars(lit)), 250, 106, x, y, unit)
 end
 
+-- Forget the current alert (used by the Fix stuck stop reset).
+function M.reset()
+    alert = nil
+    table.clear(by_car)
+end
+
 function M.unload()
     for _, p in pairs(pictures) do
         pcall(vise.gameui.picture_release, p.key)

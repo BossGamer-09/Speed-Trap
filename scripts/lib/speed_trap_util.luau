@@ -72,7 +72,16 @@ end
 
 -- ------------------------------------------------------------------ storage
 
+-- Each storage write saves the whole data file to disk (1-2 ms), so saves are queued and written
+-- one per frame by flush_saves; saving the same key again before it's written just updates it.
+local pending_saves, pending_order = {}, {}
+local NIL = {}
+
 function M.load(key, default)
+    local q = pending_saves[key]
+    if q ~= nil then
+        return if q == NIL then default elseif type(q) == type(default) then q else default
+    end
     local ok, v = pcall(vise.storage.get, key)
     if ok and type(v) == type(default) then
         return v
@@ -80,7 +89,41 @@ function M.load(key, default)
     return default
 end
 function M.save(key, v)
+    if pending_saves[key] == nil then
+        table.insert(pending_order, key)
+    end
+    pending_saves[key] = if v == nil then NIL else v
+end
+-- Written at once: for crash guards, which must be on disk before the risky call.
+function M.save_now(key, v)
+    if pending_saves[key] ~= nil then
+        pending_saves[key] = nil
+        local i = table.find(pending_order, key)
+        if i then
+            table.remove(pending_order, i)
+        end
+    end
     pcall(vise.storage.set, key, v)
+end
+-- Writes up to max queued saves (all of them on unload), at most one every quarter second otherwise.
+local flush_at = 0
+function M.flush_saves(max)
+    if (max or 1) <= 1 then
+        if M.clock < flush_at or #pending_order == 0 then
+            return
+        end
+        flush_at = M.clock + 0.25
+    end
+    local n = 0
+    while n < (max or 1) and #pending_order > 0 do
+        local key = table.remove(pending_order, 1)
+        local v = pending_saves[key]
+        pending_saves[key] = nil
+        if v ~= nil then
+            pcall(vise.storage.set, key, if v == NIL then nil else v)
+            n += 1
+        end
+    end
 end
 
 -- ------------------------------------------------------------------ natives
@@ -134,7 +177,7 @@ function M.guess(key, sig, ...)
     local name = M.GUESS_NAMES[key]
     local first = not guess_seen[key]
     if first then
-        M.save("probe_" .. key, true)
+        M.save_now("probe_" .. key, true)
         M.log("first call of " .. name .. " (" .. sig .. ")")
     end
     local ok, a, b, c = pcall(vise.native.call, name, sig, ...)

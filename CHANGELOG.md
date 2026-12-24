@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Reset options** on the Options tab and in F10 (press twice within 3 seconds to confirm):
+  - **Reset licence:** clears points, suspension, unpaid tickets, warrant, cars on file and owed evasion fines. Keeps your ticket history.
+  - **Fix stuck stop:** ends any traffic stop, the witness lookout and the stars Speed Trap gave you, and clears the officer marker, the mod's parked radar cars and the detector's tracking. Keeps your record.
+  - **Reset everything:** all of the above plus the ticket history, stats and traffic school timer. Your marked zones and the detector are kept.
+- **Fewer stutters:** saves are queued and written one at a time (each write saves the whole data file, 1–2 ms), instead of several in one frame. The phone app no longer repaints its whole screen on frames where the picture can't be sent.
+- The detector keeps alerting during a traffic stop, and keeps following a car it has heard even if the officer gets out. When an alert ends, the log says why.
 - **Longer detector range:** 350 m in town and 550 m on freeways (was about 120 m and 210 m). New patrol cars are swept for once a second; a car the detector has picked up is followed until it's out of reach, so the alert fades as you pull away instead of cutting off. The meter eases down rather than dropping.
 - Instant-on officers who fire at you keep transmitting for 6–10 seconds while they track you; their bursts at other traffic can be heard anywhere in range.
 - **Performance:** about 40% less time per frame in normal play (0.21 ms to 0.13 ms on average). Game time is saved every 2 minutes instead of every 20 seconds (each save writes the data file), the on-foot path no longer makes new tables every frame, the detector and sign reuse their picture names, and detector pictures are built ahead of time, one per frame.
